@@ -89,7 +89,7 @@ lemma ShortComplex.ShortExact.mapShiftedHom_singleδ'
     (hS.map_of_exact F).singleδ := by
   dsimp [ShiftedHom.map, ShortComplex.ShortExact.singleδ]
   simp only [Category.assoc, DerivedCategory.map_triangleOfSESδ]
-  generalize_proofs _ _ _ _ _ _ h1 _ _ h2
+  generalize_proofs _ _ _ _ _ _ _ h1 _ _ h2
   dsimp
   rw [Functor.mapDerivedCategorySingleFunctor_inv_app_mapDerivedCategoryFactors_hom_app_assoc,
     Iso.inv_hom_id_app_assoc, ← Functor.map_comp,

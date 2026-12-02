@@ -135,6 +135,7 @@ private lemma FormallySmooth.of_formallySmooth_residueField_tensor_aux
   rw [kerTensorProductMapIdToAlgHomEquiv_symm_apply]
   simp [e₀, Pp, ← TensorProduct.one_def]
 
+set_option simp.splitInstMVars false in
 /--
 Let `(R, m, k)` be a local ring, `S` be a local `R`-algebra that is flat,
 essentially of finite presentation, and `k ⊗[R] S` is `k`-formally smooth.

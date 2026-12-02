@@ -38,12 +38,14 @@ noncomputable def toSSetObj₁Equiv :
       left_inv _ := by simp
       right_inv _ := by simp }
 
+set_option simp.splitInstMVars false in
 @[simp]
 lemma toSSetObj₁Equiv_apply_zero (s : toSSet.obj X _⦋1⦌) :
     X.toSSetObj₁Equiv s 0 = toSSetObj₀Equiv ((toSSet.obj X).δ 1 s) := by
   simp [toSSetObj₀Equiv, toSSetObj₁Equiv, -ContinuousMap.coe_mk,
     Subsingleton.elim (default : StdSimplex ℝ (Fin 1)) (.single 0)]
 
+set_option simp.splitInstMVars false in
 @[simp]
 lemma toSSetObj₁Equiv_apply_one (s : toSSet.obj X _⦋1⦌) :
     X.toSSetObj₁Equiv s 1 = toSSetObj₀Equiv ((toSSet.obj X).δ 0 s) := by

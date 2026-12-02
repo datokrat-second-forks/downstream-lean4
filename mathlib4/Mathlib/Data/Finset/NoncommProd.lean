@@ -51,6 +51,7 @@ def noncommFoldr (s : Multiset α)
       comm.forall₂ hx hy⟩
   s.attach.foldr (f ∘ Subtype.val) b
 
+set_option simp.splitInstMVars false in
 set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem noncommFoldr_coe (l : List α) (comm) (b : β) :

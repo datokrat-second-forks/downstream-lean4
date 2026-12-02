@@ -170,6 +170,7 @@ theorem abs_lt_abs_of_orderTop_ofLex {x y : Lex R⟦Γ⟧}
   · simpa [-orderTop_abs, coeff_eq_zero_of_lt_orderTop, coeff_untop_eq_leadingCoeff, h]
       using h.ne_top
 
+set_option simp.splitInstMVars false in
 set_option backward.isDefEq.respectTransparency false in
 theorem archimedeanClassMk_le_archimedeanClassMk_iff_of_orderTop_ofLex {x y : Lex R⟦Γ⟧}
     (h : (ofLex x).orderTop = (ofLex y).orderTop) :

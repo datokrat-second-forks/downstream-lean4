@@ -79,6 +79,7 @@ lemma ker_glueDataObjι_appTop (U : X.affineOpens) :
   rw [← Scheme.Hom.appTop, U.property.isoSpec_inv_appTop, Category.assoc, Iso.inv_hom_id_assoc]
   simp only [Scheme.Opens.topIso_hom]
 
+set_option rewrite.splitInstMVars false in
 set_option backward.isDefEq.respectTransparency.types false in
 open scoped Set.Notation in
 lemma range_glueDataObjι (U : X.affineOpens) :

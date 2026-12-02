@@ -243,6 +243,7 @@ lemma δAux_X (i) :
   rw [X, δAux_monomial]
   simp only [Derivation.map_one_eq_zero, tmul_zero]
 
+set_option simp.splitInstMVars false in
 lemma δAux_mul (x y) :
     δAux R Q (x * y) = x • (δAux R Q y) + y • (δAux R Q x) := by
   induction x using MvPolynomial.induction_on' with
