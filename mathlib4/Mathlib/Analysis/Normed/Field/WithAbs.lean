@@ -38,7 +38,7 @@ section Field
 
 variable [Field R] {T : Type*} [Field T] (v : AbsoluteValue R S)
 
-instance : Field (WithAbs v) := fast_instance% (equiv v).field
+instance : Field (WithAbs v) := via_inst (Field R)
 
 noncomputable instance normedField (v : AbsoluteValue R ℝ) : NormedField (WithAbs v) :=
   letI := v.toNormedField

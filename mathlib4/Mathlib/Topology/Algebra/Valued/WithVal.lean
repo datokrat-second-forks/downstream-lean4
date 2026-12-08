@@ -85,16 +85,8 @@ lemma ofVal_bijective : Function.Bijective (ofVal (v := v)) :=
 lemma toVal_bijective : Function.Bijective (toVal v) :=
   ⟨toVal_injective v, toVal_surjective v⟩
 
-instance : Zero (WithVal v) where zero := toVal _ 0
-instance : One (WithVal v) where one := toVal _ 1
-instance : Add (WithVal v) where add x y := toVal _ (x.ofVal + y.ofVal)
-instance : Sub (WithVal v) where sub x y := toVal _ (x.ofVal - y.ofVal)
-instance : Neg (WithVal v) where neg x := toVal _ (-x.ofVal)
-instance : Mul (WithVal v) where mul x y := toVal _ (x.ofVal * y.ofVal)
-instance {S} [SMul S R] : SMul S (WithVal v) where smul s x := toVal _ (s • x.ofVal)
-instance : Pow (WithVal v) ℕ where pow x n := toVal _ (x.ofVal ^ n)
-instance : NatCast (WithVal v) where natCast n := toVal _ n
-instance : IntCast (WithVal v) where intCast z := toVal _ z
+instance : Ring (WithVal v) := via_inst (Ring R)
+instance {S} [SMul S R] : SMul S (WithVal v) := via_inst (SMul S R)
 
 @[simp] lemma toVal_zero : toVal v 0 = 0 := rfl
 
@@ -136,10 +128,6 @@ instance : IntCast (WithVal v) where intCast z := toVal _ z
 @[simp] lemma toVal_intCast (z : ℤ) : toVal v z = z := rfl
 
 @[simp] lemma ofVal_intCast (z : ℤ) : ofVal (z : WithVal v) = z := rfl
-
-instance : Ring (WithVal v) := fast_instance% ofVal_injective v |>.ring _
-  (ofVal_zero _) (ofVal_one _) (ofVal_add _) (ofVal_mul _) (ofVal_neg _) (ofVal_sub _)
-  (ofVal_smul _) (ofVal_smul _) (ofVal_pow _) (ofVal_natCast _) (ofVal_intCast _)
 
 instance : Inhabited (WithVal v) := ⟨0⟩
 instance : Preorder (WithVal v) := .lift (v ∘ ofVal)
@@ -208,8 +196,8 @@ theorem val_apply_equiv (r : WithVal v) : v (equiv v r) = Valued.v r := rfl
 
 @[simp] theorem valued_toVal (r : R) : Valued.v (toVal v r) = v r := rfl
 
-instance [CharZero R] : CharZero (WithVal v) := by
-  unsealing_structure WithVal => exact ‹CharZero R›
+instance [CharZero R] : CharZero (WithVal v) :=
+  .of_addMonoidHom (equiv v).symm.toAddMonoidHom (by simp) (equiv v).symm.injective
 
 instance : ValuativeRel (WithVal v) := fast_instance% .ofValuation (valuation v)
 
@@ -230,7 +218,7 @@ section CommRing
 
 variable [CommRing R] (v : Valuation R Γ₀)
 
-instance : CommRing (WithVal v) := fast_instance% (equiv v).commRing
+instance : CommRing (WithVal v) := via_inst (CommRing R)
 
 end CommRing
 
@@ -238,39 +226,34 @@ section Module
 
 variable [Ring R] (v : Valuation R Γ₀) {S : Type*}
 
-instance [SMul R S] : SMul (WithVal v) S where
-  smul x s := ofVal x • s
+instance [SMul R S] : SMul (WithVal v) S := via_inst (SMul R S)
 
 theorem smul_left_def [SMul R S] (x : WithVal v) (s : S) : x • s = ofVal x • s := rfl
 
-instance [SMul R S] [FaithfulSMul R S] : FaithfulSMul (WithVal v) S := by
-  unsealing_structure WithVal => exact ‹FaithfulSMul R S›
+instance [SMul R S] [FaithfulSMul R S] : FaithfulSMul (WithVal v) S := via_inst (FaithfulSMul R S)
 
 theorem smul_right_def [SMul S R] (s : S) (x : WithVal v) : s • x = toVal v (s • ofVal x) := rfl
 
-instance [SMul S R] [FaithfulSMul S R] : FaithfulSMul S (WithVal v) := by
-  unsealing_structure WithVal => exact ‹FaithfulSMul S R›
+instance [SMul S R] [FaithfulSMul S R] : FaithfulSMul S (WithVal v) := via_inst (FaithfulSMul S R)
 
 instance {P : Type*} [SMul S P] [SMul R S] [SMul R P]
-    [IsScalarTower R S P] (v : Valuation R Γ₀) : IsScalarTower (WithVal v) S P := by
-  unsealing_structure WithVal => exact ‹IsScalarTower R S P›
+    [IsScalarTower R S P] (v : Valuation R Γ₀) : IsScalarTower (WithVal v) S P :=
+  via_inst (IsScalarTower R S P)
 
 instance {P : Type*} [Ring S] [SMul P S] [SMul R S] [SMul P R]
     [IsScalarTower P R S] (v : Valuation S Γ₀) : IsScalarTower P R (WithVal v) :=
-  (equiv v).isScalarTower P R
+  via_inst (IsScalarTower P R S)
 
 instance {P : Type*} [Ring S] [SMul P R] [SMul S R] [SMul P S]
-    [IsScalarTower P S R] (v : Valuation S Γ₀) : IsScalarTower P (WithVal v) R := by
-  unsealing_structure WithVal => exact ‹IsScalarTower P S R›
+    [IsScalarTower P S R] (v : Valuation S Γ₀) : IsScalarTower P (WithVal v) R :=
+  via_inst (IsScalarTower P S R)
 
-instance [AddCommMonoid S] [Module R S] : Module (WithVal v) S :=
-  fast_instance% .compHom S (equiv v).toRingHom
+instance [AddCommMonoid S] [Module R S] : Module (WithVal v) S := via_inst (Module R S)
 
 instance [AddCommMonoid S] [Module R S] [Module.Finite R S] :
     Module.Finite (WithVal v) S := .of_restrictScalars_finite R (WithVal v) S
 
-instance [Semiring S] [Module S R] : Module S (WithVal v) :=
-  fast_instance% (equiv v).toAddEquiv.module S
+instance [Semiring S] [Module S R] : Module S (WithVal v) := via_inst (Module S R)
 
 variable [Ring S] [Module R S] (v : Valuation S Γ₀)
 
@@ -295,9 +278,7 @@ section left
 
 variable [CommRing R] (v : Valuation R Γ₀) [Semiring S] [Algebra R S]
 
-instance : Algebra (WithVal v) S := fast_instance% {
-  algebraMap.toFun r := algebraMap R S (ofVal r)
-  __ := Algebra.compHom S (equiv v).toRingHom }
+instance : Algebra (WithVal v) S := via_inst (Algebra R S)
 
 theorem algebraMap_left_apply (s : WithVal v) :
     algebraMap (WithVal v) S s = algebraMap R S s.ofVal := rfl
@@ -314,9 +295,7 @@ section right
 
 variable [CommSemiring R] [Ring S] [Algebra R S] (v : Valuation S Γ₀)
 
-instance : Algebra R (WithVal v) := fast_instance% {
-  (equiv v).algebra R with
-  algebraMap.toFun r := toVal v (algebraMap R S r) }
+instance : Algebra R (WithVal v) := via_inst (Algebra R S)
 
 theorem algebraMap_right_apply (r : R) :
     algebraMap R (WithVal v) r = toVal v (algebraMap R S r) := rfl
@@ -346,11 +325,7 @@ section DivisionRing
 
 variable [DivisionRing R] (v : Valuation R Γ₀)
 
-instance : Div (WithVal v) where div x y := toVal _ (x.ofVal / y.ofVal)
-instance : Inv (WithVal v) where inv x := toVal _ x.ofVal⁻¹
-instance : Pow (WithVal v) ℤ where pow x z := toVal _ (x.ofVal ^ z)
-instance : NNRatCast (WithVal v) where nnratCast q := toVal _ q
-instance : RatCast (WithVal v) where ratCast q := toVal _ q
+instance : DivisionRing (WithVal v) := via_inst (DivisionRing R)
 
 @[simp] lemma toVal_div (x y : R) : toVal v (x / y) = toVal v x / toVal v y := rfl
 
@@ -372,19 +347,13 @@ instance : RatCast (WithVal v) where ratCast q := toVal _ q
 
 @[simp] lemma ofVal_ratCast (q : ℚ) : ofVal (q : WithVal v) = q := rfl
 
-instance : DivisionRing (WithVal v) := fast_instance% (equiv v).divisionRing
-
 end DivisionRing
 
 section Field
 
 variable [Field R] (v : Valuation R Γ₀)
 
-instance : Field (WithVal v) := fast_instance% ofVal_injective v |>.field _
-  (ofVal_zero _) (ofVal_one _) (ofVal_add _) (ofVal_mul _) (ofVal_neg _) (ofVal_sub _)
-  (ofVal_inv _) (ofVal_div _)
-  (ofVal_smul _) (ofVal_smul _) (ofVal_smul _) (ofVal_smul _) (ofVal_pow _) (ofVal_zpow _)
-  (ofVal_natCast _) (ofVal_intCast _) (ofVal_nnratCast _) (ofVal_ratCast _)
+instance : Field (WithVal v) := via_inst (Field R)
 
 instance [NumberField R] : NumberField (WithVal v) where
 

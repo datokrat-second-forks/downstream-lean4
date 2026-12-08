@@ -56,11 +56,9 @@ section Semiring
 
 variable [Semiring R] (v : AbsoluteValue R S)
 
-instance {T : Type*} [SMul T R] : SMul T (WithAbs v) where
-  smul t x := toAbs v (t • ofAbs x)
+instance {T : Type*} [SMul T R] : SMul T (WithAbs v) := via_inst (SMul T R)
 
-instance : Semiring (WithAbs v) :=
-  fast_instance% Equiv.semiring { toFun := ofAbs, invFun := toAbs v }
+instance : Semiring (WithAbs v) := via_inst (Semiring R)
 
 lemma ofAbs_toAbs (x : R) : ofAbs (toAbs v x) = x := rfl
 @[simp] lemma toAbs_ofAbs (x : WithAbs v) : toAbs v (ofAbs x) = x := rfl
@@ -109,7 +107,7 @@ def equiv : WithAbs v ≃+* R where
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
 
-instance [Nontrivial R] : Nontrivial (WithAbs v) := (equiv v).nontrivial
+instance [Nontrivial R] : Nontrivial (WithAbs v) := via_inst (Nontrivial R)
 instance [Unique R] : Unique (WithAbs v) := (equiv v).unique
 instance : Inhabited (WithAbs v) := ⟨0⟩
 
@@ -146,7 +144,7 @@ section CommSemiring
 
 variable [CommSemiring R] (v : AbsoluteValue R S)
 
-instance : CommSemiring (WithAbs v) := fast_instance% (equiv v).commSemiring
+instance : CommSemiring (WithAbs v) := via_inst (CommSemiring R)
 
 end CommSemiring
 
@@ -154,7 +152,7 @@ section Ring
 
 variable [Ring R]
 
-instance (v : AbsoluteValue R S) : Ring (WithAbs v) := fast_instance% (equiv v).ring
+instance (v : AbsoluteValue R S) : Ring (WithAbs v) := via_inst (Ring R)
 
 noncomputable instance normedRing (v : AbsoluteValue R ℝ) : NormedRing (WithAbs v) :=
   letI := v.toNormedRing
@@ -177,7 +175,7 @@ section CommRing
 
 variable [CommRing R] (v : AbsoluteValue R S)
 
-instance : CommRing (WithAbs v) := fast_instance% (equiv v).commRing
+instance : CommRing (WithAbs v) := via_inst (CommRing R)
 
 end CommRing
 
@@ -185,37 +183,30 @@ section Module
 
 variable {R T : Type*} [Semiring R] (v : AbsoluteValue R S)
 
-instance [SMul R T] : SMul (WithAbs v) T where
-  smul x t := ofAbs x • t
+instance [SMul R T] : SMul (WithAbs v) T := via_inst (SMul R T)
 
 theorem smul_left_def [SMul R T] (x : WithAbs v) (t : T) :
     x • t = ofAbs x • t := rfl
 
-instance [SMul R T] [FaithfulSMul R T] : FaithfulSMul (WithAbs v) T := by
-  unsealing_structure WithAbs => exact ‹FaithfulSMul R T›
+instance [SMul R T] [FaithfulSMul R T] : FaithfulSMul (WithAbs v) T := via_inst (FaithfulSMul R T)
 
 theorem smul_right_def [SMul T R] (t : T) (x : WithAbs v) :
     t • x = toAbs v (t • x.ofAbs) := rfl
 
-instance [SMul T R] [FaithfulSMul T R] : FaithfulSMul T (WithAbs v) := by
-  unsealing_structure WithAbs => exact ‹FaithfulSMul T R›
+instance [SMul T R] [FaithfulSMul T R] : FaithfulSMul T (WithAbs v) := via_inst (FaithfulSMul T R)
 
 instance {P : Type*} [SMul T P] [SMul R T] [SMul R P] [IsScalarTower R T P] :
-    IsScalarTower (WithAbs v) T P := by
-  unsealing_structure WithAbs => exact ‹IsScalarTower R T P›
+    IsScalarTower (WithAbs v) T P := via_inst (IsScalarTower R T P)
 
 instance {P : Type*} [SMul P R] [SMul T R] [SMul P T]
-    [IsScalarTower P T R] : IsScalarTower P T (WithAbs v) := (equiv v).isScalarTower P T
+    [IsScalarTower P T R] : IsScalarTower P T (WithAbs v) := via_inst (IsScalarTower P T R)
 
 instance {P : Type*} [SMul P R] [SMul P T] [SMul R T]
-    [IsScalarTower P R T] : IsScalarTower P (WithAbs v) T := by
-  unsealing_structure WithAbs => exact ‹IsScalarTower P R T›
+    [IsScalarTower P R T] : IsScalarTower P (WithAbs v) T := via_inst (IsScalarTower P R T)
 
-instance moduleLeft [AddCommMonoid T] [Module R T] : Module (WithAbs v) T :=
-  fast_instance% .compHom T (equiv v).toRingHom
+instance moduleLeft [AddCommMonoid T] [Module R T] : Module (WithAbs v) T := via_inst (Module R T)
 
-instance [Semiring T] [Module T R] : Module T (WithAbs v) :=
-  fast_instance% (equiv v).toAddEquiv.module T
+instance [Semiring T] [Module T R] : Module T (WithAbs v) := via_inst (Module T R)
 
 variable [Semiring T] [Module R T] (v : AbsoluteValue T S)
 
@@ -236,8 +227,7 @@ section algebra
 variable {R T : Type*} [CommSemiring R] [Semiring T] [Algebra R T]
 
 variable (T) in
-instance algebraLeft (v : AbsoluteValue R S) : Algebra (WithAbs v) T :=
-  fast_instance% .compHom T (equiv v).toRingHom
+instance algebraLeft (v : AbsoluteValue R S) : Algebra (WithAbs v) T := via_inst (Algebra R T)
 
 theorem algebraMap_left_apply {v : AbsoluteValue R S} (x : WithAbs v) :
     algebraMap (WithAbs v) T x = algebraMap R T x.ofAbs := rfl
@@ -247,8 +237,7 @@ theorem algebraMap_left_injective (v : AbsoluteValue R S)
     Function.Injective (algebraMap (WithAbs v) T) :=
   h.comp (ofAbs_injective v)
 
-instance (v : AbsoluteValue T S) : Algebra R (WithAbs v) :=
-  fast_instance% (equiv v).algebra R
+instance (v : AbsoluteValue T S) : Algebra R (WithAbs v) := via_inst (Algebra R T)
 
 theorem algebraMap_right_apply {v : AbsoluteValue T S} (x : R) :
     algebraMap R (WithAbs v) x = toAbs v (algebraMap R T x) := rfl
