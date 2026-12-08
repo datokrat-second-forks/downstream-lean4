@@ -46,6 +46,7 @@ class ContinuousSup (L : Type*) [TopologicalSpace L] [Max L] : Prop where
   /-- The supremum is continuous -/
   continuous_sup : Continuous fun p : L × L => p.1 ⊔ p.2
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual]
 instance OrderDual.continuousSup (L : Type*) [TopologicalSpace L] [Min L]
     [h : ContinuousInf L] : ContinuousSup Lᵒᵈ where

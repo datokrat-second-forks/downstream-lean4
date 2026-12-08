@@ -50,7 +50,8 @@ instance : SetLike.GradedMonoid fun i : ℕ ↦ ⋀[R]^i M :=
 
 theorem GradedAlgebra.ι_sq_zero (m : M) : GradedAlgebra.ι R M m * GradedAlgebra.ι R M m = 0 := by
   rw [GradedAlgebra.ι_apply, DirectSum.of_mul_of]
-  exact DFinsupp.single_eq_zero.mpr (Subtype.ext <| ExteriorAlgebra.ι_sq_zero _)
+  exact (map_eq_zero_iff _ (DirectSum.of_injective _)).mpr <|
+    Subtype.ext <| ExteriorAlgebra.ι_sq_zero _
 
 /-- `ExteriorAlgebra.GradedAlgebra.ι` lifted to exterior algebra. This is
 primarily an auxiliary construction used to provide `ExteriorAlgebra.gradedAlgebra`. -/
@@ -103,14 +104,14 @@ lemma ιMulti_span :
 
 /-- The projection from the exterior algebra onto the exterior power `⋀[R]^i M`. -/
 def toExteriorPower (i : ℕ) : ExteriorAlgebra R M →ₗ[R] ⋀[R]^i M :=
-  (DFinsupp.lapply i).comp (GradedAlgebra.liftι R M).toLinearMap
+  (DirectSum.component R ℕ _ i).comp (GradedAlgebra.liftι R M).toLinearMap
 
 @[simp]
 lemma toExteriorPower_coe (i : ℕ) (x : ⋀[R]^i M) : toExteriorPower R M i x = x := by
-  simp [toExteriorPower, GradedAlgebra.liftι_eq]
+  simp [toExteriorPower, GradedAlgebra.liftι_eq, ← DirectSum.lof_eq_of R]
 
 lemma toExteriorPower_coe_of_ne {i j : ℕ} (h : j ≠ i) (x : ⋀[R]^j M) :
     toExteriorPower R M i x = 0 := by
-  simp [toExteriorPower, GradedAlgebra.liftι_eq, DirectSum.of_eq_of_ne _ _ _ h.symm]
+  simp [toExteriorPower, GradedAlgebra.liftι_eq, ← DirectSum.lof_eq_of R, DirectSum.component.of, h]
 
 end ExteriorAlgebra

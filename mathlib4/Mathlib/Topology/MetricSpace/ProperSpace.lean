@@ -146,6 +146,9 @@ lemma ProperSpace.of_isClosed {X : Type*} [PseudoMetricSpace X] [ProperSpace X]
 
 end ProperSpace
 
-instance [PseudoMetricSpace X] [ProperSpace X] : ProperSpace (Additive X) := ‹ProperSpace X›
-instance [PseudoMetricSpace X] [ProperSpace X] : ProperSpace (Multiplicative X) := ‹ProperSpace X›
-instance [PseudoMetricSpace X] [ProperSpace X] : ProperSpace Xᵒᵈ := ‹ProperSpace X›
+instance [PseudoMetricSpace X] [ProperSpace X] : ProperSpace (Additive X) :=
+  via_inst (ProperSpace X)
+instance [PseudoMetricSpace X] [ProperSpace X] : ProperSpace (Multiplicative X) :=
+  via_inst (ProperSpace X)
+instance [PseudoMetricSpace X] [ProperSpace X] : ProperSpace Xᵒᵈ :=
+  via_inst (ProperSpace X)

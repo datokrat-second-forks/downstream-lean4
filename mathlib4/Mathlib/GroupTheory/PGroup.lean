@@ -578,6 +578,6 @@ lemma isAddPGroup : IsAddPGroup n G :=
   fun _ ↦ ⟨1, by simp [ZModModule.char_nsmul_eq_zero]⟩
 
 lemma isPGroup_multiplicative : IsPGroup n (Multiplicative G) :=
-  isAddPGroup n G
+  convert% isAddPGroup n G
 
 end ZModModule

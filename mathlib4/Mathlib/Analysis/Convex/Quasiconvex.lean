@@ -59,10 +59,12 @@ def QuasilinearOn : Prop :=
 
 variable {𝕜 s f}
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual (dont_translate := 𝕜)]
 theorem QuasiconvexOn.dual : QuasiconvexOn 𝕜 s f → QuasiconcaveOn 𝕜 s (toDual ∘ f) :=
   id
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 theorem QuasilinearOn.dual : QuasilinearOn 𝕜 s f → QuasilinearOn 𝕜 s (toDual ∘ f) :=
   And.symm
 
@@ -98,6 +100,7 @@ theorem QuasiconvexOn.monotone_comp
   simp only [mem_ofPred_eq] at hf
   exact ⟨hf.1, le_trans (hg hf.2) hy.2⟩
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual (dont_translate := 𝕜)]
 theorem QuasiconvexOn.antitone_comp (hg : Antitone g) (hf : QuasiconvexOn 𝕜 s f) :
     QuasiconcaveOn 𝕜 s (g ∘ f) :=

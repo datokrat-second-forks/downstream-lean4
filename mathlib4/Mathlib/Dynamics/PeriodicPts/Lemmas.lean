@@ -101,6 +101,7 @@ theorem exists_apply_lt_of_mem_periodicPts [LinearOrder α]
   refine ⟨f^[n] x, iterate_mem_periodicOrbit hx n, ?_⟩
   rwa [iterate_succ'] at hn
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 theorem exists_lt_apply_of_mem_periodicPts [LinearOrder α]
     (hx : x ∈ periodicPts f) (hnfix : ¬IsFixedPt f x) :
     ∃ b ∈ periodicOrbit f x, b < f b :=

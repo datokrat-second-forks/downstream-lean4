@@ -330,12 +330,14 @@ variable {G : Type*}
 @[simp]
 theorem isFreeAddGroup_additive_iff [Group G] :
     IsFreeAddGroup (Additive G) ↔ IsFreeGroup G :=
-  ⟨fun h ↦ h.basis.freeGroupBasis.isFreeGroup, fun h ↦ h.basis.freeAddGroupBasis.isFreeAddGroup⟩
+  ⟨fun h ↦ convert% h.basis.freeGroupBasis.isFreeGroup,
+    fun h ↦ h.basis.freeAddGroupBasis.isFreeAddGroup⟩
 
 @[simp]
 theorem isFreeGroup_multiplicative_iff [AddGroup G] :
     IsFreeGroup (Multiplicative G) ↔ IsFreeAddGroup G :=
-  ⟨fun h ↦ h.basis.freeAddGroupBasis.isFreeAddGroup, fun h ↦ h.basis.freeGroupBasis.isFreeGroup⟩
+  ⟨fun h ↦ convert% h.basis.freeAddGroupBasis.isFreeAddGroup,
+    fun h ↦ h.basis.freeGroupBasis.isFreeGroup⟩
 
 instance [Group G] [IsFreeGroup G] : IsFreeAddGroup (Additive G) :=
   isFreeAddGroup_additive_iff.mpr ‹_›
@@ -346,12 +348,14 @@ instance [AddGroup G] [IsFreeAddGroup G] : IsFreeGroup (Multiplicative G) :=
 @[simp]
 theorem Subgroup.isFreeAddGroup_toAddSubgroup_iff [Group G] {H : Subgroup G} :
     IsFreeAddGroup H.toAddSubgroup ↔ IsFreeGroup H :=
-  ⟨fun h ↦ h.basis.freeGroupBasis.isFreeGroup, fun h ↦ h.basis.freeAddGroupBasis.isFreeAddGroup⟩
+  ⟨fun h ↦ convert% h.basis.freeGroupBasis.isFreeGroup,
+    fun h ↦ convert% h.basis.freeAddGroupBasis.isFreeAddGroup⟩
 
 @[simp]
 theorem AddSubgroup.isFreeGroup_toSubgroup_iff [AddGroup G] {H : AddSubgroup G} :
     IsFreeGroup H.toSubgroup ↔ IsFreeAddGroup H :=
-  ⟨fun h ↦ h.basis.freeAddGroupBasis.isFreeAddGroup, fun h ↦ h.basis.freeGroupBasis.isFreeGroup⟩
+  ⟨fun h ↦ convert% h.basis.freeAddGroupBasis.isFreeAddGroup,
+    fun h ↦ convert% h.basis.freeGroupBasis.isFreeGroup⟩
 
 instance [Group G] (H : Subgroup G) [IsFreeGroup H] : IsFreeAddGroup H.toAddSubgroup :=
   Subgroup.isFreeAddGroup_toAddSubgroup_iff.mpr ‹_›

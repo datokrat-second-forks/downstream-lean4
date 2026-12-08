@@ -45,6 +45,7 @@ section Preorder
 
 variable [Preorder α]
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual]
 instance [SuccOrder α] [IsSuccArchimedean α] : IsPredArchimedean αᵒᵈ :=
   ⟨fun {a b} h => by convert! exists_succ_iterate_of_le h.ofDual⟩
@@ -174,6 +175,7 @@ lemma StrictMono.not_bddAbove_range_of_isSuccArchimedean [NoMaxOrder α] [SuccOr
   rintro b _ ⟨a, hba⟩
   exact (h a).imp (fun a' ↦ (succ_le_of_lt hba).trans_lt)
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual]
 lemma StrictAnti.not_bddAbove_range_of_isSuccArchimedean [NoMinOrder α] [SuccOrder β]
     [IsSuccArchimedean β] (hf : StrictAnti f) : ¬ BddAbove (Set.range f) :=

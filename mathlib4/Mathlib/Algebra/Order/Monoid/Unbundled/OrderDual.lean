@@ -30,7 +30,7 @@ instance mulLeftReflectLE [LE α] [Mul α] [MulLeftReflectLE α] : MulLeftReflec
 
 @[to_additive]
 instance mulLeftMono [LE α] [Mul α] [c : MulLeftMono α] : MulLeftMono αᵒᵈ :=
-  ⟨c.elim.flip⟩
+  ⟨fun a _ _ h ↦ c.elim a.ofDual' h⟩
 
 @[to_additive]
 instance mulRightReflectLE [LE α] [Mul α] [MulRightReflectLE α] : MulRightReflectLE αᵒᵈ where
@@ -39,22 +39,22 @@ instance mulRightReflectLE [LE α] [Mul α] [MulRightReflectLE α] : MulRightRef
 
 @[to_additive]
 instance mulRightMono [LE α] [Mul α] [c : MulRightMono α] : MulRightMono αᵒᵈ :=
-  ⟨c.elim.flip⟩
+  ⟨fun a _ _ h ↦ c.elim a.ofDual' h⟩
 
 @[to_additive]
 instance mulLeftReflectLT [LT α] [Mul α] [c : MulLeftReflectLT α] : MulLeftReflectLT αᵒᵈ :=
-  ⟨c.elim.flip⟩
+  ⟨fun a _ _ h ↦ c.elim a.ofDual' h⟩
 
 @[to_additive]
 instance mulLeftStrictMono [LT α] [Mul α] [c : MulLeftStrictMono α] : MulLeftStrictMono αᵒᵈ :=
-  ⟨c.elim.flip⟩
+  ⟨fun a _ _ h ↦ c.elim a.ofDual' h⟩
 
 @[to_additive]
 instance mulRightReflectLT [LT α] [Mul α] [c : MulRightReflectLT α] : MulRightReflectLT αᵒᵈ :=
-  ⟨c.elim.flip⟩
+  ⟨fun a _ _ h ↦ c.elim a.ofDual' h⟩
 
 @[to_additive]
 instance mulRightStrictMono [LT α] [Mul α] [c : MulRightStrictMono α] : MulRightStrictMono αᵒᵈ :=
-  ⟨c.elim.flip⟩
+  ⟨fun a _ _ h ↦ c.elim a.ofDual' h⟩
 
 end OrderDual

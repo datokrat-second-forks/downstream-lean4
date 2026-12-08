@@ -340,6 +340,7 @@ theorem Filter.Tendsto.mul_atTop' {C : α} (hf : Tendsto f l (𝓝 C)) (hg : Ten
   refine tendsto_atTop_mul_left_of_le' _ C' ?_ hg
   exact (hf.eventually (lt_mem_nhds hC')).mono fun x => le_of_lt
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- In a linearly ordered commutative group with the order topology,
 if `f` tends to `C` and `g` tends to `atBot` then `f * g` tends to `atBot`. -/
 @[to_additive add_atBot /-- In a linearly ordered additive commutative group with the order
@@ -431,11 +432,13 @@ end ClosedIciTopology
 
 variable [TopologicalSpace α] [LinearOrder α] [ClosedIicTopology α] {S : Set α} {x y : α}
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- If `S` is order-connected and contains two points `x < y`, then `S` is a left neighbourhood
 of `y`. -/
 lemma mem_nhdsLE (hS : OrdConnected S) (hx : x ∈ S) (hy : y ∈ S) (hxy : x < y) : S ∈ 𝓝[≤] y :=
   hS.dual.mem_nhdsGE hy hx hxy
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- If `S` is order-connected and contains two points `x < y`, then `S` is a punctured left
 neighbourhood of `y`. -/
 lemma mem_nhdsLT (hS : OrdConnected S) (hx : x ∈ S) (hy : y ∈ S) (hxy : x < y) : S ∈ 𝓝[<] y :=

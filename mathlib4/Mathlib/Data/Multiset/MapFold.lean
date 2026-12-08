@@ -480,3 +480,10 @@ theorem map_eq_map_of_bij_of_nodup (f : α → γ) (g : β → γ) {s : Multiset
 end Nodup
 
 end Multiset
+
+/-! ### Conversions of the elements
+
+A conversion of the elements lifts to multisets, see `Convertible`. -/
+
+instance {α β : Type*} [Convertible α β] : Convertible (Multiset α) (Multiset β) :=
+  ⟨Multiset.map Convertible.convert⟩

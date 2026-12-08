@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Data.Set.Constructions
 public import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
+public import Mathlib.Topology.Constructions
+public import Mathlib.Topology.ContinuousOn
+public import Mathlib.Topology.Homeomorph.TransferInstance
 public import Mathlib.Topology.NhdsWithin
 
 import Mathlib.Topology.ContinuousOn
@@ -892,13 +895,13 @@ instance Subtype.secondCountableTopology (s : Set α) [SecondCountableTopology �
     SecondCountableTopology s :=
   secondCountableTopology_induced s α (↑)
 
-instance [SeparableSpace α] : SeparableSpace (Additive α) := ‹SeparableSpace α›
-instance [SeparableSpace α] : SeparableSpace (Multiplicative α) := ‹SeparableSpace α›
+instance [SeparableSpace α] : SeparableSpace (Additive α) := newtype_inst
+instance [SeparableSpace α] : SeparableSpace (Multiplicative α) := newtype_inst
 
 instance [SecondCountableTopology α] : SecondCountableTopology (Additive α) :=
-  ‹SecondCountableTopology α›
+  newtype_inst
 instance [SecondCountableTopology α] : SecondCountableTopology (Multiplicative α) :=
-  ‹SecondCountableTopology α›
+  newtype_inst
 
 lemma secondCountableTopology_iInf {α ι} [Countable ι] {t : ι → TopologicalSpace α}
     (ht : ∀ i, @SecondCountableTopology α (t i)) : @SecondCountableTopology α (⨅ i, t i) := by

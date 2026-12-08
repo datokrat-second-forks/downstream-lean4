@@ -77,14 +77,14 @@ namespace OrderDual
 instance instConditionallyCompleteLattice (α : Type*) [ConditionallyCompleteLattice α] :
     ConditionallyCompleteLattice αᵒᵈ where
   exists_isLUB_of_nonempty_bddAbove :=
-    ConditionallyCompleteLattice.exists_isGLB_of_nonempty_bddBelow (α := α)
+    convert% ConditionallyCompleteLattice.exists_isGLB_of_nonempty_bddBelow (α := α)
   exists_isGLB_of_nonempty_bddBelow :=
-    ConditionallyCompleteLattice.exists_isLUB_of_nonempty_bddAbove (α := α)
+    convert% ConditionallyCompleteLattice.exists_isLUB_of_nonempty_bddAbove (α := α)
 
 instance (α : Type*) [ConditionallyCompleteLinearOrder α] :
     ConditionallyCompleteLinearOrder αᵒᵈ where
-  csSup_of_not_bddAbove := ConditionallyCompleteLinearOrder.csInf_of_not_bddBelow (α := α)
-  csInf_of_not_bddBelow := ConditionallyCompleteLinearOrder.csSup_of_not_bddAbove (α := α)
+  csSup_of_not_bddAbove := convert% ConditionallyCompleteLinearOrder.csInf_of_not_bddBelow (α := α)
+  csInf_of_not_bddBelow := convert% ConditionallyCompleteLinearOrder.csSup_of_not_bddAbove (α := α)
   __ := OrderDual.instConditionallyCompleteLattice α
   __ := OrderDual.instLinearOrder α
 
@@ -554,9 +554,11 @@ theorem MonotoneOn.sInf_image_Icc [Preorder α] [PartialOrder β] [OrderInfSet �
 theorem AntitoneOn.sInf_image_Icc [Preorder α] [PartialOrder β] [OrderInfSet β]
     {f : α → β} {a b : α} (hab : a ≤ b)
     (h' : AntitoneOn f (Icc a b)) : sInf (f '' Icc a b) = f b := by
-  have : Icc a b = Icc (α := αᵒᵈ) (toDual b) (toDual a) := by rw [Icc_toDual]; rfl
-  rw [this] at h' ⊢
-  exact h'.dual_left.sInf_image_Icc (α := αᵒᵈ) hab
+  refine IsGLB.sInf_eq <| isGLB_iff_le_iff.mpr (fun b' ↦ ⟨?_, ?_⟩)
+  · intro hb'
+    rintro _ ⟨x, hx, rfl⟩
+    exact hb'.trans <| h' hx (right_mem_Icc.mpr hab) hx.2
+  · exact fun hb' ↦ hb' ⟨b, by simp [hab]⟩
 
 /-!
 ### Supremum/infimum of `Set.image2`
@@ -583,18 +585,24 @@ theorem csSup_image2_eq_csSup_csSup (h₁ : ∀ b, GaloisConnection (swap l b) (
 theorem csSup_image2_eq_csSup_csInf (h₁ : ∀ b, GaloisConnection (swap l b) (u₁ b))
     (h₂ : ∀ a, GaloisConnection (l a ∘ ofDual) (toDual ∘ u₂ a)) :
     s.Nonempty → BddAbove s → t.Nonempty → BddBelow t → sSup (image2 l s t) = l (sSup s) (sInf t) :=
-  csSup_image2_eq_csSup_csSup (β := βᵒᵈ) h₁ h₂
+  fun hs₀ hs₁ ht₀ ht₁ ↦
+    isLUB_image2_of_isLUB_isGLB h₁ h₂ (isLUB_csSup hs₀ hs₁) (isGLB_csInf ht₀ ht₁)
+      |>.sSup_eq
 
 @[to_dual]
 theorem csSup_image2_eq_csInf_csSup (h₁ : ∀ b, GaloisConnection (swap l b ∘ ofDual) (toDual ∘ u₁ b))
     (h₂ : ∀ a, GaloisConnection (l a) (u₂ a)) :
     s.Nonempty → BddBelow s → t.Nonempty → BddAbove t → sSup (image2 l s t) = l (sInf s) (sSup t) :=
-  csSup_image2_eq_csSup_csSup (α := αᵒᵈ) h₁ h₂
+  fun hs₀ hs₁ ht₀ ht₁ ↦
+    isLUB_image2_of_isGLB_isLUB h₁ h₂ (isGLB_csInf hs₀ hs₁) (isLUB_csSup ht₀ ht₁)
+      |>.sSup_eq
 
 @[to_dual]
 theorem csSup_image2_eq_csInf_csInf (h₁ : ∀ b, GaloisConnection (swap l b ∘ ofDual) (toDual ∘ u₁ b))
     (h₂ : ∀ a, GaloisConnection (l a ∘ ofDual) (toDual ∘ u₂ a)) :
     s.Nonempty → BddBelow s → t.Nonempty → BddBelow t → sSup (image2 l s t) = l (sInf s) (sInf t) :=
-  csSup_image2_eq_csSup_csSup (α := αᵒᵈ) (β := βᵒᵈ) h₁ h₂
+  fun hs₀ hs₁ ht₀ ht₁ ↦
+    isLUB_image2_of_isGLB_isGLB h₁ h₂ (isGLB_csInf hs₀ hs₁) (isGLB_csInf ht₀ ht₁)
+      |>.sSup_eq
 
 end

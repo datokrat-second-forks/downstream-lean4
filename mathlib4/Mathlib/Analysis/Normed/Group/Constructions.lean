@@ -110,8 +110,8 @@ open Additive Multiplicative
 section Norm
 variable [Norm E]
 
-instance Additive.toNorm : Norm (Additive E) := ‹Norm E›
-instance Multiplicative.toNorm : Norm (Multiplicative E) := ‹Norm E›
+instance Additive.toNorm : Norm (Additive E) := via_inst (Norm E)
+instance Multiplicative.toNorm : Norm (Multiplicative E) := via_inst (Norm E)
 
 @[simp] lemma norm_toMul (x : Additive E) : ‖(x.toMul : E)‖ = ‖x‖ := rfl
 
@@ -126,9 +126,9 @@ end Norm
 section NNNorm
 variable [NNNorm E]
 
-instance Additive.toNNNorm : NNNorm (Additive E) := ‹NNNorm E›
+instance Additive.toNNNorm : NNNorm (Additive E) := via_inst (NNNorm E)
 
-instance Multiplicative.toNNNorm : NNNorm (Multiplicative E) := ‹NNNorm E›
+instance Multiplicative.toNNNorm : NNNorm (Multiplicative E) := via_inst (NNNorm E)
 
 @[simp] lemma nnNorm_toMul (x : Additive E) : ‖(x.toMul : E)‖₊ = ‖x‖₊ := rfl
 
@@ -194,8 +194,9 @@ open OrderDual
 section Norm
 variable [Norm E]
 
-instance OrderDual.toNorm : Norm Eᵒᵈ where
-  norm x := ‖ofDual x‖
+-- was `where norm x := ‖ofDual x‖`, but `ofDual` is only implicit-reducible, so that norm did not
+-- agree with `SeminormedAddCommGroup.toNorm` at instance transparency (a diamond)
+instance OrderDual.toNorm : Norm Eᵒᵈ := via_inst (Norm E)
 
 @[simp] lemma norm_toDual (x : E) : ‖toDual x‖ = ‖x‖ := rfl
 
@@ -206,8 +207,8 @@ end Norm
 section NNNorm
 variable [NNNorm E]
 
-instance OrderDual.toNNNorm : NNNorm Eᵒᵈ where
-  nnNorm x := ‖ofDual x‖₊
+-- was `where nnnorm x := ‖ofDual x‖₊`; see `OrderDual.toNorm`
+instance OrderDual.toNNNorm : NNNorm Eᵒᵈ := via_inst (NNNorm E)
 
 @[simp] lemma nnNorm_toDual (x : E) : ‖toDual x‖₊ = ‖x‖₊ := rfl
 
@@ -224,22 +225,22 @@ namespace OrderDual
 -- See note [lower instance priority]
 @[to_additive]
 instance (priority := 100) seminormedGroup [SeminormedGroup E] : SeminormedGroup Eᵒᵈ :=
-  inferInstanceAs <| SeminormedGroup E
+  via_inst (SeminormedGroup E)
 
 -- See note [lower instance priority]
 @[to_additive]
 instance (priority := 100) seminormedCommGroup [SeminormedCommGroup E] : SeminormedCommGroup Eᵒᵈ :=
-  inferInstanceAs <| SeminormedCommGroup E
+  via_inst (SeminormedCommGroup E)
 
 -- See note [lower instance priority]
 @[to_additive]
 instance (priority := 100) normedGroup [NormedGroup E] : NormedGroup Eᵒᵈ :=
-  inferInstanceAs <| NormedGroup E
+  via_inst (NormedGroup E)
 
 -- See note [lower instance priority]
 @[to_additive]
 instance (priority := 100) normedCommGroup [NormedCommGroup E] : NormedCommGroup Eᵒᵈ :=
-  inferInstanceAs <| NormedCommGroup E
+  via_inst (NormedCommGroup E)
 
 end OrderDual
 end OrderDual

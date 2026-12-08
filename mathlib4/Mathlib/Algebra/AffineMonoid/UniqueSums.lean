@@ -32,4 +32,5 @@ instance (priority := low) AffineAddMonoid.to_twoUniqueSums [AddCancelCommMonoid
 @[to_additive existing AffineAddMonoid.to_twoUniqueSums]
 instance (priority := low) AffineMonoid.to_twoUniqueProds [CancelCommMonoid M] [Monoid.FG M]
     [HasUniqueRoots M] : TwoUniqueProds M :=
-  Multiplicative.instTwoUniqueProdsOfTwoUniqueSums (M := Additive M)
+  haveI : TwoUniqueSums (Additive M) := AffineAddMonoid.to_twoUniqueSums
+  convert% (inferInstance : TwoUniqueProds (Multiplicative (Additive M)))

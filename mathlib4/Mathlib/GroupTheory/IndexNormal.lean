@@ -86,7 +86,7 @@ theorem normal_of_index_eq_minFac_card (hHp : H.index = (Nat.card G).minFac) :
 theorem _root_.AddSubgroup.index_normalCore_dvd_factorial_index {G : Type*} [AddGroup G]
     (H : AddSubgroup G) [H.FiniteIndex] : H.normalCore.index ∣ H.index ! := by
   rw [H.normalCore_eq_ker, AddSubgroup.index_ker, AddSubgroup.index, ← card_perm]
-  apply AddSubgroup.card_addSubgroup_dvd_card
+  exact (AddSubgroup.card_addSubgroup_dvd_card _).trans (Nat.card_congr Additive.toMul).dvd
 
 variable (H) in
 @[to_additive existing]

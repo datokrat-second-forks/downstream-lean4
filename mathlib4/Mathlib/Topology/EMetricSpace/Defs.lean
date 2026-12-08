@@ -7,6 +7,7 @@ Authors: Jeremy Avigad, Robert Y. Lewis, Johannes Hölzl, Mario Carneiro, Sébas
 module
 
 public import Mathlib.Basic.ENNReal.Inv
+public import Mathlib.Topology.Homeomorph.TransferInstance
 public import Mathlib.Topology.UniformSpace.Basic
 public import Mathlib.Topology.UniformSpace.OfFun
 
@@ -922,8 +923,8 @@ section
 
 variable [EDist X]
 
-instance : EDist (Additive X) := ‹EDist X›
-instance : EDist (Multiplicative X) := ‹EDist X›
+instance : EDist (Additive X) := via_inst (EDist X)
+instance : EDist (Multiplicative X) := via_inst (EDist X)
 
 @[simp]
 theorem edist_ofMul (a b : X) : edist (ofMul a) (ofMul b) = edist a b :=
@@ -943,10 +944,12 @@ theorem edist_toAdd (a b : Multiplicative X) : edist a.toAdd b.toAdd = edist a b
 
 end
 
-instance [PseudoEMetricSpace X] : PseudoEMetricSpace (Additive X) := ‹PseudoEMetricSpace X›
-instance [PseudoEMetricSpace X] : PseudoEMetricSpace (Multiplicative X) := ‹PseudoEMetricSpace X›
-instance [EMetricSpace X] : EMetricSpace (Additive X) := ‹EMetricSpace X›
-instance [EMetricSpace X] : EMetricSpace (Multiplicative X) := ‹EMetricSpace X›
+instance [PseudoEMetricSpace X] : PseudoEMetricSpace (Additive X) :=
+  via_inst (PseudoEMetricSpace X)
+instance [PseudoEMetricSpace X] : PseudoEMetricSpace (Multiplicative X) :=
+  via_inst (PseudoEMetricSpace X)
+instance [EMetricSpace X] : EMetricSpace (Additive X) := via_inst (EMetricSpace X)
+instance [EMetricSpace X] : EMetricSpace (Multiplicative X) := via_inst (EMetricSpace X)
 
 /-!
 ### Order dual
@@ -960,7 +963,7 @@ section
 
 variable [EDist X]
 
-instance : EDist Xᵒᵈ := ‹EDist X›
+instance : EDist Xᵒᵈ := via_inst (EDist X)
 
 @[simp]
 theorem edist_toDual (a b : X) : edist (toDual a) (toDual b) = edist a b :=
@@ -991,10 +994,10 @@ instance {α : Type*} {p : α → Prop} [TopologicalSpace α] [WeakEMetricSpace 
 end
 
 instance [TopologicalSpace X] [WeakPseudoEMetricSpace X] : WeakPseudoEMetricSpace Xᵒᵈ :=
-  ‹WeakPseudoEMetricSpace X›
+  via_inst (WeakPseudoEMetricSpace X)
 instance [TopologicalSpace X] [WeakEMetricSpace X] : WeakEMetricSpace Xᵒᵈ :=
-  ‹WeakEMetricSpace X›
+  via_inst (WeakEMetricSpace X)
 instance [PseudoEMetricSpace X] : PseudoEMetricSpace Xᵒᵈ :=
-  ‹PseudoEMetricSpace X›
+  via_inst (PseudoEMetricSpace X)
 instance [EMetricSpace X] : EMetricSpace Xᵒᵈ :=
-  ‹EMetricSpace X›
+  via_inst (EMetricSpace X)

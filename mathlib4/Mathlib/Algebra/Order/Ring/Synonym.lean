@@ -22,58 +22,58 @@ variable {R : Type*}
 
 namespace OrderDual
 
-instance [Distrib R] : Distrib Rᵒᵈ := inferInstanceAs <| Distrib R
+instance [Distrib R] : Distrib Rᵒᵈ := via_inst (Distrib R)
 
 instance [Mul R] [Add R] [LeftDistribClass R] : LeftDistribClass Rᵒᵈ :=
-  inferInstanceAs <| LeftDistribClass R
+  via_inst (LeftDistribClass R)
 
 instance [Mul R] [Add R] [RightDistribClass R] : RightDistribClass Rᵒᵈ :=
-  inferInstanceAs <| RightDistribClass R
+  via_inst (RightDistribClass R)
 
 instance [NonUnitalNonAssocSemiring R] : NonUnitalNonAssocSemiring Rᵒᵈ :=
-  inferInstanceAs <| NonUnitalNonAssocSemiring R
+  via_inst (NonUnitalNonAssocSemiring R)
 
-instance [NatCast R] : NatCast Rᵒᵈ := inferInstanceAs <| NatCast R
+instance [NatCast R] : NatCast Rᵒᵈ := via_inst (NatCast R)
 
-instance [IntCast R] : IntCast Rᵒᵈ := inferInstanceAs <| IntCast R
+instance [IntCast R] : IntCast Rᵒᵈ := via_inst (IntCast R)
 
-instance [AddMonoidWithOne R] : AddMonoidWithOne Rᵒᵈ := inferInstanceAs <| AddMonoidWithOne R
+instance [AddMonoidWithOne R] : AddMonoidWithOne Rᵒᵈ := via_inst (AddMonoidWithOne R)
 
 instance [AddCommMonoidWithOne R] : AddCommMonoidWithOne Rᵒᵈ :=
-  inferInstanceAs <| AddCommMonoidWithOne R
+  via_inst (AddCommMonoidWithOne R)
 
-instance [AddGroupWithOne R] : AddGroupWithOne Rᵒᵈ := inferInstanceAs <| AddGroupWithOne R
+instance [AddGroupWithOne R] : AddGroupWithOne Rᵒᵈ := via_inst (AddGroupWithOne R)
 
 instance [AddCommGroupWithOne R] : AddCommGroupWithOne Rᵒᵈ :=
-  inferInstanceAs <| AddCommGroupWithOne R
+  via_inst (AddCommGroupWithOne R)
 
-instance [NonUnitalSemiring R] : NonUnitalSemiring Rᵒᵈ := inferInstanceAs <| NonUnitalSemiring R
+instance [NonUnitalSemiring R] : NonUnitalSemiring Rᵒᵈ := via_inst (NonUnitalSemiring R)
 
-instance [NonAssocSemiring R] : NonAssocSemiring Rᵒᵈ := inferInstanceAs <| NonAssocSemiring R
+instance [NonAssocSemiring R] : NonAssocSemiring Rᵒᵈ := via_inst (NonAssocSemiring R)
 
-instance [Semiring R] : Semiring Rᵒᵈ := inferInstanceAs <| Semiring R
+instance [Semiring R] : Semiring Rᵒᵈ := via_inst (Semiring R)
 
 instance [NonUnitalCommSemiring R] : NonUnitalCommSemiring Rᵒᵈ :=
-  inferInstanceAs <| NonUnitalCommSemiring R
+  via_inst (NonUnitalCommSemiring R)
 
-instance [CommSemiring R] : CommSemiring Rᵒᵈ := inferInstanceAs <| CommSemiring R
+instance [CommSemiring R] : CommSemiring Rᵒᵈ := via_inst (CommSemiring R)
 
-instance [Mul R] [HasDistribNeg R] : HasDistribNeg Rᵒᵈ := inferInstanceAs <| HasDistribNeg R
+instance [Mul R] [HasDistribNeg R] : HasDistribNeg Rᵒᵈ := via_inst (HasDistribNeg R)
 
 instance [NonUnitalNonAssocRing R] : NonUnitalNonAssocRing Rᵒᵈ :=
-  inferInstanceAs <| NonUnitalNonAssocRing R
+  via_inst (NonUnitalNonAssocRing R)
 
-instance [NonUnitalRing R] : NonUnitalRing Rᵒᵈ := inferInstanceAs <| NonUnitalRing R
+instance [NonUnitalRing R] : NonUnitalRing Rᵒᵈ := via_inst (NonUnitalRing R)
 
-instance [NonAssocRing R] : NonAssocRing Rᵒᵈ := inferInstanceAs <| NonAssocRing R
+instance [NonAssocRing R] : NonAssocRing Rᵒᵈ := via_inst (NonAssocRing R)
 
-instance [Ring R] : Ring Rᵒᵈ := inferInstanceAs <| Ring R
+instance [Ring R] : Ring Rᵒᵈ := via_inst (Ring R)
 
-instance [NonUnitalCommRing R] : NonUnitalCommRing Rᵒᵈ := inferInstanceAs <| NonUnitalCommRing R
+instance [NonUnitalCommRing R] : NonUnitalCommRing Rᵒᵈ := via_inst (NonUnitalCommRing R)
 
-instance [CommRing R] : CommRing Rᵒᵈ := inferInstanceAs <| CommRing R
+instance [CommRing R] : CommRing Rᵒᵈ := via_inst (CommRing R)
 
-instance [Ring R] [IsDomain R] : IsDomain Rᵒᵈ := inferInstanceAs <| IsDomain R
+instance [Ring R] [IsDomain R] : IsDomain Rᵒᵈ := via_inst (IsDomain R)
 
 end OrderDual
 

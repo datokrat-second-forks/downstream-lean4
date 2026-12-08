@@ -316,7 +316,7 @@ end Bornology
 namespace OrderDual
 variable [Bornology α]
 
-instance instBornology : Bornology αᵒᵈ := ‹Bornology α›
+instance instBornology : Bornology αᵒᵈ := via_inst (Bornology α)
 
 @[simp] lemma isCobounded_preimage_ofDual {s : Set α} :
     IsCobounded (ofDual ⁻¹' s) ↔ IsCobounded s := Iff.rfl

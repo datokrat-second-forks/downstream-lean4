@@ -1070,8 +1070,11 @@ section AddMonoid
 variable (R) [Ring R] (Γ₀ : Type*) [LinearOrderedAddCommMonoidWithTop Γ₀]
 
 /-- The type of `Γ₀`-valued additive valuations on `R`. -/
-def AddValuation :=
-  Valuation R (Multiplicative Γ₀ᵒᵈ)
+structure +defeq AddValuation where
+  /-- The `AddValuation` with the given underlying `Valuation`. Use `AddValuation.ofValuation`. -/
+  ofValuation' ::
+  /-- The underlying `Valuation`. Use `AddValuation.toValuation`. -/
+  toValuation' : Valuation R (Multiplicative Γ₀ᵒᵈ)
 
 end AddMonoid
 
@@ -1087,7 +1090,7 @@ variable [Ring R] [LinearOrderedAddCommMonoidWithTop Γ₀] [LinearOrderedAddCom
 
 @[macro_inline]
 instance : FunLike (AddValuation R Γ₀) R Γ₀ :=
-  inferInstanceAs <| FunLike (Valuation R <| Multiplicative Γ₀ᵒᵈ) R <| Multiplicative Γ₀ᵒᵈ
+  via_inst (FunLike (Valuation R (Multiplicative Γ₀ᵒᵈ)) R (Multiplicative Γ₀ᵒᵈ))
 
 section
 
@@ -1095,12 +1098,12 @@ variable (f : R → Γ₀) (h0 : f 0 = ⊤) (h1 : f 1 = 0)
 variable (hadd : ∀ x y, min (f x) (f y) ≤ f (x + y)) (hmul : ∀ x y, f (x * y) = f x + f y)
 
 /-- An alternate constructor of `AddValuation`, that doesn't reference `Multiplicative Γ₀ᵒᵈ` -/
-def of : AddValuation R Γ₀ where
-  toFun := f
-  map_one' := h1
-  map_zero' := h0
-  map_add_le_max' := hadd
-  map_mul' := hmul
+def of : AddValuation R Γ₀ := ofValuation' {
+  toFun r := Multiplicative.ofAdd (OrderDual.toDual (f r))
+  map_one' := convert% h1
+  map_zero' := convert% h0
+  map_add_le_max' := convert% hadd
+  map_mul' := convert% hmul }
 
 variable {h0} {h1} {hadd} {hmul} {r : R}
 
@@ -1110,12 +1113,12 @@ theorem of_apply : (of f h0 h1 hadd hmul) r = f r := rfl
 /-- The `Valuation` associated to an `AddValuation` (useful if the latter is constructed using
 `AddValuation.of`). -/
 def toValuation : AddValuation R Γ₀ ≃ Valuation R (Multiplicative Γ₀ᵒᵈ) :=
-  Equiv.refl _
+  ⟨toValuation', ofValuation', fun _ => rfl, fun _ => rfl⟩
 
 /-- The `AddValuation` associated to a `Valuation`.
 -/
 def ofValuation : Valuation R (Multiplicative Γ₀ᵒᵈ) ≃ AddValuation R Γ₀ :=
-  Equiv.refl _
+  toValuation.symm
 
 @[simp]
 lemma ofValuation_symm_eq : ofValuation.symm = toValuation (R := R) (Γ₀ := Γ₀) := rfl
@@ -1144,19 +1147,19 @@ end
 
 @[simp]
 theorem map_zero : v 0 = (⊤ : Γ₀) :=
-  Valuation.map_zero v
+  convert% Valuation.map_zero v.toValuation'
 
 @[simp]
 theorem map_one : v 1 = (0 : Γ₀) :=
-  Valuation.map_one v
+  convert% Valuation.map_one v.toValuation'
 
 @[simp]
 theorem map_mul : ∀ (x y : R), v (x * y) = v x + v y :=
-  Valuation.map_mul v
+  convert% Valuation.map_mul v.toValuation'
 
 -- `simp`-normal form is `map_add'`
 theorem map_add : ∀ (x y : R), min (v x) (v y) ≤ v (x + y) :=
-  Valuation.map_add v
+  convert% Valuation.map_add v.toValuation'
 
 @[simp]
 theorem map_add' : ∀ (x y : R), v x ≤ v (x + y) ∨ v y ≤ v (x + y) := by
@@ -1164,31 +1167,31 @@ theorem map_add' : ∀ (x y : R), v x ≤ v (x + y) ∨ v y ≤ v (x + y) := by
   rw [← min_le_iff]
   apply map_add
 
-theorem map_le_add {x y : R} {g : Γ₀} (hx : g ≤ v x) (hy : g ≤ v y) : g ≤ v (x + y) :=
-  Valuation.map_add_le v hx hy
+theorem map_le_add {x y : R} {g : Γ₀} (hx : g ≤ v x) (hy : g ≤ v y) : g ≤ v (x + y) := by
+  revert hx hy; exact convert% v.toValuation'.map_add_le (x := x) (y := y) (g := .ofAdd (.toDual g))
 
-theorem map_lt_add {x y : R} {g : Γ₀} (hx : g < v x) (hy : g < v y) : g < v (x + y) :=
-  Valuation.map_add_lt v hx hy
+theorem map_lt_add {x y : R} {g : Γ₀} (hx : g < v x) (hy : g < v y) : g < v (x + y) := by
+  revert hx hy; exact convert% v.toValuation'.map_add_lt (x := x) (y := y) (g := .ofAdd (.toDual g))
 
 theorem map_le_sum {ι : Type*} {s : Finset ι} {f : ι → R} {g : Γ₀} (hf : ∀ i ∈ s, g ≤ v (f i)) :
-    g ≤ v (∑ i ∈ s, f i) :=
-  v.map_sum_le hf
+    g ≤ v (∑ i ∈ s, f i) := by
+  revert hf; exact convert% v.toValuation'.map_sum_le (s := s) (f := f) (g := .ofAdd (.toDual g))
 
 theorem map_lt_sum {ι : Type*} {s : Finset ι} {f : ι → R} {g : Γ₀} (hg : g ≠ ⊤)
-    (hf : ∀ i ∈ s, g < v (f i)) : g < v (∑ i ∈ s, f i) :=
-  v.map_sum_lt hg hf
+    (hf : ∀ i ∈ s, g < v (f i)) : g < v (∑ i ∈ s, f i) := by
+  revert hg hf; exact convert% v.toValuation'.map_sum_lt (s := s) (f := f) (g := .ofAdd (.toDual g))
 
 theorem map_lt_sum' {ι : Type*} {s : Finset ι} {f : ι → R} {g : Γ₀} (hg : g < ⊤)
-    (hf : ∀ i ∈ s, g < v (f i)) : g < v (∑ i ∈ s, f i) :=
-  v.map_sum_lt' hg hf
+    (hf : ∀ i ∈ s, g < v (f i)) : g < v (∑ i ∈ s, f i) := by
+  revert hg hf; exact convert% v.toValuation'.map_sum_lt' (s := s) (f := f) (g := .ofAdd (.toDual g))
 
 @[simp]
 theorem map_pow : ∀ (x : R) (n : ℕ), v (x ^ n) = n • (v x) :=
-  Valuation.map_pow v
+  convert% Valuation.map_pow v.toValuation'
 
 @[ext]
 theorem ext {v₁ v₂ : AddValuation R Γ₀} (h : ∀ r, v₁ r = v₂ r) : v₁ = v₂ :=
-  Valuation.ext h
+  congrArg ofValuation' (Valuation.ext (v₁ := v₁.toValuation') (v₂ := v₂.toValuation') (convert% h))
 
 -- The following definition is not an instance, because we have more than one `v` on a given `R`.
 -- In addition, type class inference would not be able to infer `v`.
@@ -1200,34 +1203,37 @@ def toPreorder : Preorder R :=
 /-- If `v` is an additive valuation on a division ring then `v(x) = ⊤` iff `x = 0`. -/
 @[simp]
 theorem top_iff [Nontrivial Γ₀] (v : AddValuation K Γ₀) {x : K} : v x = (⊤ : Γ₀) ↔ x = 0 :=
-  v.zero_iff
+  convert% v.toValuation'.zero_iff
 
 theorem ne_top_iff [Nontrivial Γ₀] (v : AddValuation K Γ₀) {x : K} : v x ≠ (⊤ : Γ₀) ↔ x ≠ 0 :=
-  v.ne_zero_iff
+  convert% v.toValuation'.ne_zero_iff
 
 /-- A ring homomorphism `S → R` induces a map `AddValuation R Γ₀ → AddValuation S Γ₀`. -/
 def comap {S : Type*} [Ring S] (f : S →+* R) (v : AddValuation R Γ₀) : AddValuation S Γ₀ :=
-  Valuation.comap f v
+  ofValuation' (Valuation.comap f v.toValuation')
 
 @[simp]
 theorem comap_id : v.comap (RingHom.id R) = v :=
-  Valuation.comap_id v
+  congrArg ofValuation' (Valuation.comap_id v.toValuation')
 
 theorem comap_comp {S₁ : Type*} {S₂ : Type*} [Ring S₁] [Ring S₂] (f : S₁ →+* S₂) (g : S₂ →+* R) :
     v.comap (g.comp f) = (v.comap g).comap f :=
-  Valuation.comap_comp v f g
+  congrArg ofValuation' (Valuation.comap_comp v.toValuation' f g)
 
 /-- A `≤`-preserving, `⊤`-preserving group homomorphism `Γ₀ → Γ'₀` induces a map
   `AddValuation R Γ₀ → AddValuation R Γ'₀`.
 -/
 def map (f : Γ₀ →+o Γ'₀) (ht : f ⊤ = ⊤) (v : AddValuation R Γ₀) :
-    AddValuation R Γ'₀ :=
+    AddValuation R Γ'₀ := ofValuation' <|
   @Valuation.map R (Multiplicative Γ₀ᵒᵈ) (Multiplicative Γ'₀ᵒᵈ) _ _ _
-    { toFun := f
-      map_mul' := f.map_add
-      map_one' := f.map_zero
-      map_zero' := ht
-      monotone' _ _ h := f.monotone' h} v
+    { toFun x :=
+        Multiplicative.ofAdd (OrderDual.toDual (f (OrderDual.ofDual (Multiplicative.toAdd x))))
+      map_mul' := convert% f.map_add
+      map_one' := convert% f.map_zero
+      map_zero' := convert% ht
+      monotone' := by
+        unsealing_structure Multiplicative => unsealing_structure OrderDual =>
+          exact fun _ _ h => f.monotone' h } v.toValuation'
 
 @[simp]
 lemma map_apply (f : Γ₀ →+o Γ'₀) (ht : f ⊤ = ⊤) (v : AddValuation R Γ₀) (r : R) :
@@ -1236,25 +1242,25 @@ lemma map_apply (f : Γ₀ →+o Γ'₀) (ht : f ⊤ = ⊤) (v : AddValuation R 
 /-- Two additive valuations on `R` are defined to be equivalent if they induce the same
   preorder on `R`. -/
 def IsEquiv (v₁ : AddValuation R Γ₀) (v₂ : AddValuation R Γ'₀) : Prop :=
-  Valuation.IsEquiv v₁ v₂
+  Valuation.IsEquiv v₁.toValuation' v₂.toValuation'
 
 @[simp]
 theorem map_neg (x : R) : v (-x) = v x :=
-  Valuation.map_neg v x
+  convert% Valuation.map_neg v.toValuation' x
 
 theorem map_sub_swap (x y : R) : v (x - y) = v (y - x) :=
-  Valuation.map_sub_swap v x y
+  convert% Valuation.map_sub_swap v.toValuation' x y
 
 theorem map_sub (x y : R) : min (v x) (v y) ≤ v (x - y) :=
-  Valuation.map_sub v x y
+  convert% Valuation.map_sub v.toValuation' x y
 
-theorem map_le_sub {x y : R} {g : Γ₀} (hx : g ≤ v x) (hy : g ≤ v y) : g ≤ v (x - y) :=
-  Valuation.map_sub_le v hx hy
+theorem map_le_sub {x y : R} {g : Γ₀} (hx : g ≤ v x) (hy : g ≤ v y) : g ≤ v (x - y) := by
+  revert hx hy; exact convert% v.toValuation'.map_sub_le (x := x) (y := y) (g := .ofAdd (.toDual g))
 
 variable {x y : R}
 
-theorem map_add_of_distinct_val (h : v x ≠ v y) : v (x + y) = @Min.min Γ₀ _ (v x) (v y) :=
-  Valuation.map_add_of_distinct_val v h
+theorem map_add_of_distinct_val (h : v x ≠ v y) : v (x + y) = @Min.min Γ₀ _ (v x) (v y) := by
+  revert h; exact convert% v.toValuation'.map_add_of_distinct_val (x := x) (y := y)
 
 theorem map_add_eq_of_lt_left {x y : R} (h : v x < v y) :
     v (x + y) = v x := by
@@ -1272,8 +1278,8 @@ theorem map_sub_eq_of_lt_left {x y : R} (hx : v x < v y) :
 theorem map_sub_eq_of_lt_right {x y : R} (hx : v y < v x) :
     v (x - y) = v y := map_sub_swap v x y ▸ map_sub_eq_of_lt_left v hx
 
-theorem map_eq_of_lt_sub (h : v x < v (y - x)) : v y = v x :=
-  Valuation.map_eq_of_sub_lt v h
+theorem map_eq_of_lt_sub (h : v x < v (y - x)) : v y = v x := by
+  revert h; exact convert% v.toValuation'.map_eq_of_sub_lt (x := x) (y := y)
 
 end Monoid
 
@@ -1283,11 +1289,11 @@ variable [LinearOrderedAddCommGroupWithTop Γ₀] [Ring R] (v : AddValuation R �
 
 @[simp]
 theorem map_inv (v : AddValuation K Γ₀) {x : K} : v x⁻¹ = -(v x) :=
-  map_inv₀ (toValuation v) x
+  convert% map_inv₀ v.toValuation' x
 
 @[simp]
 theorem map_div (v : AddValuation K Γ₀) {x y : K} : v (x / y) = v x - v y :=
-  map_div₀ (toValuation v) x y
+  convert% map_div₀ v.toValuation' x y
 
 end Group
 
@@ -1314,16 +1320,11 @@ theorem trans (h₁₂ : v₁.IsEquiv v₂) (h₂₃ : v₂.IsEquiv v₃) : v₁
   Valuation.IsEquiv.trans h₁₂ h₂₃
 
 theorem of_eq {v' : AddValuation R Γ₀} (h : v = v') : v.IsEquiv v' :=
-  Valuation.IsEquiv.of_eq h
+  Valuation.IsEquiv.of_eq (congrArg toValuation' h)
 
 theorem map {v' : AddValuation R Γ₀} (f : Γ₀ →+o Γ'₀) (ht : f ⊤ = ⊤)
-    (inf : Injective f) (h : v.IsEquiv v') : (v.map f ht).IsEquiv (v'.map f ht) :=
-  @Valuation.IsEquiv.map R (Multiplicative Γ₀ᵒᵈ) (Multiplicative Γ'₀ᵒᵈ) _ _ _ _ _
-    { toFun := f
-      map_mul' := f.map_add
-      map_one' := f.map_zero
-      map_zero' := ht
-      monotone' _ _ h := f.monotone' h } inf h
+    (inf : Injective f) (h : v.IsEquiv v') : (v.map f ht).IsEquiv (v'.map f ht) := by
+  refine Valuation.IsEquiv.map _ ?_ h; exact convert% inf
 
 /-- `comap` preserves equivalence. -/
 theorem comap {S : Type*} [Ring S] (f : S →+* R) (h : v₁.IsEquiv v₂) :
@@ -1331,10 +1332,10 @@ theorem comap {S : Type*} [Ring S] (f : S →+* R) (h : v₁.IsEquiv v₂) :
   Valuation.IsEquiv.comap f h
 
 theorem val_eq (h : v₁.IsEquiv v₂) {r s : R} : v₁ r = v₁ s ↔ v₂ r = v₂ s :=
-  Valuation.IsEquiv.eq_iff h
+  convert% Valuation.IsEquiv.eq_iff h
 
 theorem ne_top (h : v₁.IsEquiv v₂) {r : R} : v₁ r ≠ (⊤ : Γ₀) ↔ v₂ r ≠ (⊤ : Γ'₀) :=
-  (Valuation.IsEquiv.eq_zero h).ne
+  convert% (Valuation.IsEquiv.eq_zero h).ne
 
 end IsEquiv
 
@@ -1344,14 +1345,14 @@ variable [LinearOrderedAddCommMonoidWithTop Γ₀] [CommRing R] (v : AddValuatio
 
 /-- The support of an additive valuation `v : R → Γ₀` is the ideal of `R` where `v x = ⊤` -/
 def supp : Ideal R :=
-  Valuation.supp v
+  Valuation.supp v.toValuation'
 
 @[simp]
 theorem mem_supp_iff (x : R) : x ∈ supp v ↔ v x = (⊤ : Γ₀) :=
-  Valuation.mem_supp_iff v x
+  convert% Valuation.mem_supp_iff v.toValuation' x
 
 theorem map_add_supp (a : R) {s : R} (h : s ∈ supp v) : v (a + s) = v a :=
-  Valuation.map_add_supp v a h
+  convert% Valuation.map_add_supp v.toValuation' a h
 
 end Supp
 
@@ -1390,7 +1391,8 @@ lemma ofAddValuation_toAddValuation (v : Valuation R Γ₀) : ofAddValuation (to
 
 @[simp]
 lemma toValuation_ofValuation (v : AddValuation R (Additive Γ₀)ᵒᵈ) :
-    toAddValuation (ofAddValuation v) = v := rfl
+    toAddValuation (ofAddValuation v) = v :=
+  toAddValuation.apply_symm_apply v
 
 @[simp]
 theorem toAddValuation_apply (v : Valuation R Γ₀) (r : R) :

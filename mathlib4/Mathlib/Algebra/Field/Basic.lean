@@ -289,16 +289,17 @@ protected abbrev field [Field L] (zero : f 0 = 0) (one : f 1 = 1)
 
 end Function.Injective
 
+
 /-! ### Order dual -/
 
 namespace OrderDual
 
-instance [RatCast K] : RatCast Kᵒᵈ := inferInstanceAs <| RatCast K
-instance [NNRatCast K] : NNRatCast Kᵒᵈ := inferInstanceAs <| NNRatCast K
-instance [DivisionSemiring K] : DivisionSemiring Kᵒᵈ := inferInstanceAs <| DivisionSemiring K
-instance [DivisionRing K] : DivisionRing Kᵒᵈ := inferInstanceAs <| DivisionRing K
-instance [Semifield K] : Semifield Kᵒᵈ := inferInstanceAs <| Semifield K
-instance [Field K] : Field Kᵒᵈ := inferInstanceAs <| Field K
+instance [RatCast K] : RatCast Kᵒᵈ := via_inst (RatCast K)
+instance [NNRatCast K] : NNRatCast Kᵒᵈ := via_inst (NNRatCast K)
+instance [DivisionSemiring K] : DivisionSemiring Kᵒᵈ := via_inst (DivisionSemiring K)
+instance [DivisionRing K] : DivisionRing Kᵒᵈ := via_inst (DivisionRing K)
+instance [Semifield K] : Semifield Kᵒᵈ := via_inst (Semifield K)
+instance [Field K] : Field Kᵒᵈ := via_inst (Field K)
 
 end OrderDual
 

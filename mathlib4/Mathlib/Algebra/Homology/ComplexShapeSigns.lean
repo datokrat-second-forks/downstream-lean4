@@ -134,14 +134,14 @@ lemma add_rel (r : I) {p q : I} (hpq : c.Rel p q) : c.Rel (r + p) (r + q) :=
   TensorSigns.add_rel _ _ _ hpq
 
 @[simp]
-lemma ε_zero : c.ε 0 = 1 := by
-  apply map_one
+lemma ε_zero : c.ε 0 = 1 :=
+  (congrArg (TensorSigns.ε' c) ofAdd_zero).trans (map_one _)
 
 lemma ε_succ {p q : I} (hpq : c.Rel p q) : c.ε q = - c.ε p :=
   TensorSigns.ε'_succ p q hpq
 
-lemma ε_add (p q : I) : c.ε (p + q) = c.ε p * c.ε q := by
-  apply map_mul
+lemma ε_add (p q : I) : c.ε (p + q) = c.ε p * c.ε q :=
+  (congrArg (TensorSigns.ε' c) (ofAdd_add p q)).trans (map_mul _ _ _)
 
 lemma next_add (p q : I) (hp : c.Rel p (c.next p)) :
     c.next (p + q) = c.next p + q :=
@@ -164,7 +164,8 @@ instance : TotalComplexShape c c c where
 
 attribute [local simp] pow_add in
 instance : TensorSigns (ComplexShape.down ℕ) where
-  ε' := MonoidHom.mk' (fun i => (-1 : ℤˣ) ^ i.toAdd) (by simp)
+  ε' := MonoidHom.mk' (fun i : Multiplicative ℕ => (-1 : ℤˣ) ^ i.toAdd)
+    fun a b => pow_add (-1 : ℤˣ) a.toAdd b.toAdd
   rel_add p q r (hpq : q + 1 = p) := by dsimp; lia
   add_rel p q r (hpq : q + 1 = p) := by dsimp; lia
   ε'_succ := by rintro _ q rfl; simp
@@ -173,7 +174,8 @@ instance : TensorSigns (ComplexShape.down ℕ) where
 lemma ε_down_ℕ (n : ℕ) : (ComplexShape.down ℕ).ε n = (-1 : ℤˣ) ^ n := rfl
 
 instance : TensorSigns (ComplexShape.up ℤ) where
-  ε' := MonoidHom.mk' (fun i ↦ Int.negOnePow i.toAdd) (by simp [Int.negOnePow_add])
+  ε' := MonoidHom.mk' (fun i : Multiplicative ℤ => i.toAdd.negOnePow)
+    fun a b => Int.negOnePow_add a.toAdd b.toAdd
   rel_add p q r (hpq : p + 1 = q) := by dsimp; lia
   add_rel p q r (hpq : p + 1 = q) := by dsimp; lia
   ε'_succ := by rintro p _ rfl; simp [Int.negOnePow_succ]

@@ -22,30 +22,30 @@ variable {α : Type*}
 
 namespace OrderDual
 
-instance [MulZeroClass α] : MulZeroClass αᵒᵈ := inferInstanceAs <| MulZeroClass α
+instance [MulZeroClass α] : MulZeroClass αᵒᵈ := via_inst (MulZeroClass α)
 
-instance [MulZeroOneClass α] : MulZeroOneClass αᵒᵈ := inferInstanceAs <| MulZeroOneClass α
+instance [MulZeroOneClass α] : MulZeroOneClass αᵒᵈ := via_inst (MulZeroOneClass α)
 
 instance [Mul α] [Zero α] [NoZeroDivisors α] : NoZeroDivisors αᵒᵈ :=
-  inferInstanceAs <| NoZeroDivisors α
+  via_inst (NoZeroDivisors α)
 
-instance [SemigroupWithZero α] : SemigroupWithZero αᵒᵈ := inferInstanceAs <| SemigroupWithZero α
+instance [SemigroupWithZero α] : SemigroupWithZero αᵒᵈ := via_inst (SemigroupWithZero α)
 
-instance [MonoidWithZero α] : MonoidWithZero αᵒᵈ := inferInstanceAs <| MonoidWithZero α
+instance [MonoidWithZero α] : MonoidWithZero αᵒᵈ := via_inst (MonoidWithZero α)
 
 instance [Mul α] [Zero α] [IsLeftCancelMulZero α] : IsLeftCancelMulZero αᵒᵈ :=
-  inferInstanceAs <| IsLeftCancelMulZero α
+  via_inst (IsLeftCancelMulZero α)
 
 instance [Mul α] [Zero α] [IsRightCancelMulZero α] : IsRightCancelMulZero αᵒᵈ :=
-  inferInstanceAs <| IsRightCancelMulZero α
+  via_inst (IsRightCancelMulZero α)
 
 instance [Mul α] [Zero α] [IsCancelMulZero α] : IsCancelMulZero αᵒᵈ where
 
-instance [CommMonoidWithZero α] : CommMonoidWithZero αᵒᵈ := inferInstanceAs <| CommMonoidWithZero α
+instance [CommMonoidWithZero α] : CommMonoidWithZero αᵒᵈ := via_inst (CommMonoidWithZero α)
 
-instance [GroupWithZero α] : GroupWithZero αᵒᵈ := inferInstanceAs <| GroupWithZero α
+instance [GroupWithZero α] : GroupWithZero αᵒᵈ := via_inst (GroupWithZero α)
 
-instance [CommGroupWithZero α] : CommGroupWithZero αᵒᵈ := inferInstanceAs <| CommGroupWithZero α
+instance [CommGroupWithZero α] : CommGroupWithZero αᵒᵈ := via_inst (CommGroupWithZero α)
 
 end OrderDual
 

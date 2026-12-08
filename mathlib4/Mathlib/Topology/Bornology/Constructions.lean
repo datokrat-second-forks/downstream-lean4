@@ -169,16 +169,16 @@ The bornology on those type synonyms is inherited without change.
 -/
 
 instance : Bornology (Additive α) :=
-  ‹Bornology α›
+  via_inst (Bornology α)
 
 instance : Bornology (Multiplicative α) :=
-  ‹Bornology α›
+  via_inst (Bornology α)
 
 instance [BoundedSpace α] : BoundedSpace (Additive α) :=
-  ‹BoundedSpace α›
+  via_inst (BoundedSpace α)
 
 instance [BoundedSpace α] : BoundedSpace (Multiplicative α) :=
-  ‹BoundedSpace α›
+  via_inst (BoundedSpace α)
 
 /-!
 ### Order dual
@@ -187,7 +187,7 @@ The bornology on this type synonym is inherited without change.
 -/
 
 instance : Bornology αᵒᵈ :=
-  ‹Bornology α›
+  via_inst (Bornology α)
 
 instance [BoundedSpace α] : BoundedSpace αᵒᵈ :=
-  ‹BoundedSpace α›
+  via_inst (BoundedSpace α)

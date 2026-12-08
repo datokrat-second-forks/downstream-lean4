@@ -158,14 +158,18 @@ set_option backward.isDefEq.respectTransparency.types false in
 theorem zeroLocus_vanishingIdeal_eq_closure (t : Set (PrimeSpectrum R)) :
     zeroLocus (vanishingIdeal t : Set R) = closure t := by
   rcases isClosed_iff_zeroLocus (closure t) |>.mp isClosed_closure with ⟨I, hI⟩
+  have key : ∀ u : Set (PrimeSpectrum R),
+      vanishingIdeal (zeroLocus (vanishingIdeal u : Set R)) = vanishingIdeal u :=
+    fun u ↦ (gc R).u_l_u_eq_u (OrderDual.toDual u)
   rw [subset_antisymm_iff, (isClosed_zeroLocus _).closure_subset_iff, hI,
-      subset_zeroLocus_iff_subset_vanishingIdeal, (gc R).u_l_u_eq_u,
+      subset_zeroLocus_iff_subset_vanishingIdeal, key,
       ← subset_zeroLocus_iff_subset_vanishingIdeal, ← hI]
   exact ⟨subset_closure, subset_zeroLocus_vanishingIdeal t⟩
 
 theorem vanishingIdeal_closure (t : Set (PrimeSpectrum R)) :
-    vanishingIdeal (closure t) = vanishingIdeal t :=
-  zeroLocus_vanishingIdeal_eq_closure t ▸ (gc R).u_l_u_eq_u t
+    vanishingIdeal (closure t) = vanishingIdeal t := by
+  rw [← zeroLocus_vanishingIdeal_eq_closure]
+  exact (gc R).u_l_u_eq_u (OrderDual.toDual t)
 
 theorem closure_singleton (x) : closure ({x} : Set (PrimeSpectrum R)) = zeroLocus x.asIdeal := by
   rw [← zeroLocus_vanishingIdeal_eq_closure, vanishingIdeal_singleton]
@@ -205,7 +209,7 @@ theorem vanishingIdeal_strict_anti_mono_iff {s t : Set (PrimeSpectrum R)} (hs : 
 def closedsEmbedding (R : Type*) [CommSemiring R] :
     (TopologicalSpace.Closeds <| PrimeSpectrum R)ᵒᵈ ↪o Ideal R :=
   OrderEmbedding.ofMapLEIff (fun s => vanishingIdeal ↑(OrderDual.ofDual s)) fun s _ =>
-    (vanishingIdeal_anti_mono_iff s.isClosed').symm
+    (vanishingIdeal_anti_mono_iff (OrderDual.ofDual s).2).symm
 
 theorem t1Space_iff_isField [IsDomain R] : T1Space (PrimeSpectrum R) ↔ IsField R := by
   refine ⟨?_, fun h => ?_⟩
@@ -1227,6 +1231,7 @@ lemma _root_.RingHom.IsIntegral.comap_surjective {f : R →+* S} (hf : f.IsInteg
 
 end IsIntegral
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- Zero loci of minimal prime ideals over `I` are irreducible components in `zeroLocus I` and any
 irreducible component is a zero locus of some minimal prime ideal. -/
 @[stacks 00ES]
@@ -1243,6 +1248,7 @@ protected def _root_.Ideal.minimalPrimes.equivIrreducibleComponents (I : Ideal R
 
 variable (R)
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- Zero loci of minimal prime ideals of `R` are irreducible components in `Spec R` and any
 irreducible component is a zero locus of some minimal prime ideal. -/
 @[stacks 00ES]

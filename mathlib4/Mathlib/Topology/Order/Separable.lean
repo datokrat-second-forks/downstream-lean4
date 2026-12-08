@@ -85,6 +85,7 @@ private lemma countable_isolated_inter_Ioi_aux [SeparableSpace α] {s : Set α} 
         ⟨(hWc y hy).out ((hWx y hy).le rfl).1 hzy.1 ⟨h.le, hzx.2.le⟩, x.property⟩)
   · exact fun x hx ↦ (hWo x hx.1).inter isOpen_Ioi
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- In a separable linearly ordered topological space, the points of a subset `s` that are
 isolated in the subspace `s` form a countable set. -/
 theorem countable_ofPred_isolated_subtype [SeparableSpace α] (s : Set α) :

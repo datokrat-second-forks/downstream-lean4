@@ -110,10 +110,10 @@ theorem isAddFG_additive_iff : IsAddFG (Additive M) ↔ IsMulFG M := by
   rw [← isMulFG_multiplicative_iff, isMulFG_congr (MulEquiv.multiplicativeAdditive M)]
 
 instance [IsMulFG M] : IsAddFG (Additive M) :=
-  isMulFG_multiplicative_iff.mp ‹_›
+  isAddFG_additive_iff.mpr ‹_›
 
 instance {M : Type*} [Add M] [IsAddFG M] : IsMulFG (Multiplicative M) :=
-  isAddFG_additive_iff.mp ‹_›
+  isMulFG_multiplicative_iff.mpr ‹_›
 
 end Mul
 
@@ -514,11 +514,29 @@ lemma Submonoid.FG.exists_minimal_closure_eq (hP : P.FG) :
   exists_minimal_of_wellFoundedLT _ (isMulFG_iff.mp hP)
 
 theorem Submonoid.fg_iff_add_fg (P : Submonoid M) : P.FG ↔ P.toAddSubmonoid.FG :=
-  isAddFG_additive_iff.symm
+  ⟨fun h =>
+    let ⟨S, hS, hf⟩ := (Submonoid.fg_iff _).1 h
+    (AddSubmonoid.fg_iff _).mpr
+      ⟨Additive.toMul ⁻¹' S, by simp [← Submonoid.toAddSubmonoid_closure, hS],
+        hf.preimage Additive.toMul.injective.injOn⟩,
+    fun h =>
+    let ⟨T, hT, hf⟩ := (AddSubmonoid.fg_iff _).1 h
+    (Submonoid.fg_iff _).mpr
+      ⟨Additive.ofMul ⁻¹' T, by simp [← AddSubmonoid.toSubmonoid'_closure, hT],
+        hf.preimage Additive.ofMul.injective.injOn⟩⟩
 
 theorem AddSubmonoid.fg_iff_mul_fg {M : Type*} [AddMonoid M] (P : AddSubmonoid M) :
     P.FG ↔ P.toSubmonoid.FG :=
-  isMulFG_multiplicative_iff.symm
+  ⟨fun h =>
+    let ⟨S, hS, hf⟩ := (AddSubmonoid.fg_iff _).1 h
+    (Submonoid.fg_iff _).mpr
+      ⟨Multiplicative.toAdd ⁻¹' S, by simp [← AddSubmonoid.toSubmonoid_closure, hS],
+        hf.preimage Multiplicative.toAdd.injective.injOn⟩,
+    fun h =>
+    let ⟨T, hT, hf⟩ := (Submonoid.fg_iff _).1 h
+    (AddSubmonoid.fg_iff _).mpr
+      ⟨Multiplicative.ofAdd ⁻¹' T, by simp [← Submonoid.toAddSubmonoid'_closure, hT],
+        hf.preimage Multiplicative.ofAdd.injective.injOn⟩⟩
 
 @[to_additive]
 theorem Submonoid.FG.bot : FG (⊥ : Submonoid M) :=

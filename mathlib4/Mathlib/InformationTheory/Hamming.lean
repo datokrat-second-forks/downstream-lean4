@@ -207,8 +207,11 @@ end HammingDistNorm
 
 /-- Type synonym for a Pi type which inherits the usual algebraic instances, but is equipped with
 the Hamming metric and norm, instead of `Pi.normedAddCommGroup` which uses the sup norm. -/
-def Hamming {ι : Type*} (β : ι → Type*) : Type _ :=
-  ∀ i, β i
+structure +defeq Hamming {ι : Type*} (β : ι → Type*) : Type _ where
+  /-- The raw constructor; prefer `Hamming.toHamming`. -/
+  toHamming' ::
+  /-- The raw projection; prefer `Hamming.ofHamming`. -/
+  ofHamming' : ∀ i, β i
 
 namespace Hamming
 
@@ -217,62 +220,65 @@ variable {α ι : Type*} {β : ι → Type*}
 /-! Instances inherited from normal Pi types. -/
 
 instance [∀ i, Inhabited (β i)] : Inhabited (Hamming β) :=
-  inferInstanceAs <| Inhabited (∀ i, β i)
+  via_inst (Inhabited (∀ i, β i))
 
 instance [DecidableEq ι] [Fintype ι] [∀ i, Fintype (β i)] : Fintype (Hamming β) :=
-  inferInstanceAs <| Fintype (∀ i, β i)
+  via_inst (Fintype (∀ i, β i)) {
+    elems := ⟨Fintype.elems.val.map toHamming',
+      Fintype.elems.nodup.map fun _ _ ↦ congrArg ofHamming'⟩
+    complete x := Multiset.mem_map.2 ⟨x.ofHamming', Fintype.complete _, rfl⟩ }
 
 instance [Inhabited ι] [∀ i, Nonempty (β i)] [Nontrivial (β default)] : Nontrivial (Hamming β) :=
-  inferInstanceAs <| Nontrivial (∀ i, β i)
+  via_inst (Nontrivial (∀ i, β i))
 
 instance [Fintype ι] [∀ i, DecidableEq (β i)] : DecidableEq (Hamming β) :=
-  inferInstanceAs <| DecidableEq (∀ i, β i)
+  via_inst (DecidableEq (∀ i, β i))
 
 instance [∀ i, Zero (β i)] : Zero (Hamming β) :=
-  inferInstanceAs <| Zero (∀ i, β i)
+  via_inst (Zero (∀ i, β i))
 
 instance [∀ i, Neg (β i)] : Neg (Hamming β) :=
-  inferInstanceAs <| Neg (∀ i, β i)
+  via_inst (Neg (∀ i, β i))
 
 instance [∀ i, Add (β i)] : Add (Hamming β) :=
-  inferInstanceAs <| Add (∀ i, β i)
+  via_inst (Add (∀ i, β i))
 
 instance [∀ i, Sub (β i)] : Sub (Hamming β) :=
-  inferInstanceAs <| Sub (∀ i, β i)
+  via_inst (Sub (∀ i, β i))
 
 instance [∀ i, SMul α (β i)] : SMul α (Hamming β) :=
-  inferInstanceAs <| SMul α (∀ i, β i)
+  via_inst (SMul α (∀ i, β i))
 
 instance [Zero α] [∀ i, Zero (β i)] [∀ i, SMulWithZero α (β i)] : SMulWithZero α (Hamming β) :=
-  inferInstanceAs <| SMulWithZero α (∀ i, β i)
+  via_inst (SMulWithZero α (∀ i, β i))
 
 instance [∀ i, AddMonoid (β i)] : AddMonoid (Hamming β) :=
-  inferInstanceAs <| AddMonoid (∀ i, β i)
+  via_inst (AddMonoid (∀ i, β i))
 
 instance [∀ i, AddGroup (β i)] : AddGroup (Hamming β) :=
-  inferInstanceAs <| AddGroup (∀ i, β i)
+  via_inst (AddGroup (∀ i, β i))
 
 instance [∀ i, AddCommMonoid (β i)] : AddCommMonoid (Hamming β) :=
-  inferInstanceAs <| AddCommMonoid (∀ i, β i)
+  via_inst (AddCommMonoid (∀ i, β i))
 
 instance [∀ i, AddCommGroup (β i)] : AddCommGroup (Hamming β) :=
-  inferInstanceAs <| AddCommGroup (∀ i, β i)
+  via_inst (AddCommGroup (∀ i, β i))
 
 instance (α) [Semiring α] (β : ι → Type*) [∀ i, AddCommMonoid (β i)] [∀ i, Module α (β i)] :
     Module α (Hamming β) :=
-  inferInstanceAs <| Module α (∀ i, β i)
+  via_inst (Module α (∀ i, β i))
 
 /-! API to/from the type synonym. -/
 
 /-- `Hamming.toHamming` is the identity function to the `Hamming` of a type. -/
 @[match_pattern]
 def toHamming : (∀ i, β i) ≃ Hamming β :=
-  Equiv.refl _
+  ⟨toHamming', ofHamming', fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 /-- `Hamming.ofHamming` is the identity function from the `Hamming` of a type. -/
 @[match_pattern]
 def ofHamming : Hamming β ≃ ∀ i, β i :=
-  Equiv.refl _
+  toHamming.symm
 
 @[simp]
 theorem toHamming_symm_eq : (@toHamming _ β).symm = ofHamming :=
@@ -291,10 +297,10 @@ theorem ofHamming_toHamming (x : ∀ i, β i) : ofHamming (toHamming x) = x :=
   rfl
 
 theorem toHamming_inj {x y : ∀ i, β i} : toHamming x = toHamming y ↔ x = y :=
-  Iff.rfl
+  toHamming.injective.eq_iff
 
 theorem ofHamming_inj {x y : Hamming β} : ofHamming x = ofHamming y ↔ x = y :=
-  Iff.rfl
+  ofHamming.injective.eq_iff
 
 @[simp]
 theorem toHamming_zero [∀ i, Zero (β i)] : toHamming (0 : ∀ i, β i) = 0 :=
@@ -357,15 +363,15 @@ theorem dist_eq_hammingDist (x y : Hamming β) :
   rfl
 
 instance : PseudoMetricSpace (Hamming β) where
-  dist_self := by
+  dist_self x := by
     push_cast
-    exact mod_cast hammingDist_self
-  dist_comm := by
+    exact mod_cast hammingDist_self (ofHamming x)
+  dist_comm x y := by
     push_cast
-    exact mod_cast hammingDist_comm
-  dist_triangle := by
+    exact mod_cast hammingDist_comm (ofHamming x) (ofHamming y)
+  dist_triangle x y z := by
     push_cast
-    exact mod_cast hammingDist_triangle
+    exact mod_cast hammingDist_triangle (ofHamming x) (ofHamming y) (ofHamming z)
   toUniformSpace := ⊥
   uniformity_dist := uniformity_dist_of_mem_uniformity _ _ fun s => by
     push_cast
@@ -400,7 +406,7 @@ theorem norm_eq_hammingNorm [∀ i, Zero (β i)] (x : Hamming β) : ‖x‖ = ha
   rfl
 
 instance [∀ i, AddGroup (β i)] : NormedAddGroup (Hamming β) where
-  dist_eq := by push_cast; exact mod_cast hammingDist_eq_hammingNorm
+  dist_eq x y := by push_cast; exact mod_cast hammingDist_eq_hammingNorm (ofHamming x) (ofHamming y)
 
 instance [∀ i, AddCommGroup (β i)] : NormedAddCommGroup (Hamming β) where
   dist_eq := fun x y => NormedAddGroup.dist_eq x y

@@ -1301,8 +1301,8 @@ end Metric
 
 open Additive Multiplicative
 
-instance : PseudoMetricSpace (Additive α) := ‹_›
-instance : PseudoMetricSpace (Multiplicative α) := ‹_›
+instance : PseudoMetricSpace (Additive α) := via_inst (PseudoMetricSpace α)
+instance : PseudoMetricSpace (Multiplicative α) := via_inst (PseudoMetricSpace α)
 
 section
 
@@ -1329,7 +1329,7 @@ end
 
 open OrderDual
 
-instance : PseudoMetricSpace αᵒᵈ := ‹_›
+instance : PseudoMetricSpace αᵒᵈ := via_inst (PseudoMetricSpace α)
 
 section
 

@@ -344,11 +344,13 @@ theorem MonotoneOn.convex_lt (hf : MonotoneOn f s) (hs : Convex 𝕜 s) (r : β)
           (Convex.combo_le_max x y ha hb hab)).trans_lt
       (max_rec' (f · < r) hx.2 hy.2)⟩
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual (dont_translate := 𝕜) convex_ge]
 theorem AntitoneOn.convex_le (hf : AntitoneOn f s) (hs : Convex 𝕜 s) (r : β) :
     Convex 𝕜 ({ x ∈ s | f x ≤ r }) :=
   MonotoneOn.convex_ge (β := βᵒᵈ) hf hs r
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual (dont_translate := 𝕜) convex_gt]
 theorem AntitoneOn.convex_lt (hf : AntitoneOn f s) (hs : Convex 𝕜 s) (r : β) :
     Convex 𝕜 ({ x ∈ s | f x < r }) :=

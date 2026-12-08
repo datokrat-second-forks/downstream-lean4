@@ -90,12 +90,14 @@ theorem IsLUB.isLUB_of_tendsto [Preorder γ] [TopologicalSpace γ] [OrderClosedT
   ⟨ha.mem_upperBounds_of_tendsto hf hb, fun _b' hb' =>
     le_of_tendsto hb (mem_of_superset self_mem_nhdsWithin fun _ hx => hb' <| mem_image_of_mem _ hx)⟩
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual]
 theorem IsLUB.mem_lowerBounds_of_tendsto [Preorder γ] [TopologicalSpace γ] [OrderClosedTopology γ]
     {f : α → γ} {s : Set α} {a : α} {b : γ} (hf : AntitoneOn f s) (ha : IsLUB s a)
     (hb : Tendsto f (𝓝[s] a) (𝓝 b)) : b ∈ lowerBounds (f '' s) :=
   IsLUB.mem_upperBounds_of_tendsto (γ := γᵒᵈ) hf ha hb
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual]
 theorem IsLUB.isGLB_of_tendsto [Preorder γ] [TopologicalSpace γ] [OrderClosedTopology γ] {f : α → γ}
     {s : Set α} {a : α} {b : γ} (hf : AntitoneOn f s) (ha : IsLUB s a) (hs : s.Nonempty)
@@ -305,26 +307,31 @@ theorem DenseRange.exists_seq_strictMono_tendsto {β : Type*} [LinearOrder β] [
   obtain rfl : f ∘ v = u := funext hv
   exact ⟨v, fun a b hlt ↦ hmono.reflect_lt <| hu hlt, hux, hlim⟩
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 set_option backward.isDefEq.respectTransparency false in
 theorem IsGLB.exists_seq_strictAnti_tendsto_of_notMem {t : Set α} {x : α}
     [IsCountablyGenerated (𝓝 x)] (htx : IsGLB t x) (notMem : x ∉ t) (ht : t.Nonempty) :
     ∃ u : ℕ → α, StrictAnti u ∧ (∀ n, x < u n) ∧ Tendsto u atTop (𝓝 x) ∧ ∀ n, u n ∈ t :=
   IsLUB.exists_seq_strictMono_tendsto_of_notMem (α := αᵒᵈ) htx notMem ht
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 set_option backward.isDefEq.respectTransparency false in
 theorem IsGLB.exists_seq_antitone_tendsto {t : Set α} {x : α} [IsCountablyGenerated (𝓝 x)]
     (htx : IsGLB t x) (ht : t.Nonempty) :
     ∃ u : ℕ → α, Antitone u ∧ (∀ n, x ≤ u n) ∧ Tendsto u atTop (𝓝 x) ∧ ∀ n, u n ∈ t :=
   IsLUB.exists_seq_monotone_tendsto (α := αᵒᵈ) htx ht
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 theorem exists_seq_strictAnti_tendsto' [DenselyOrdered α] [FirstCountableTopology α] {x y : α}
     (hy : x < y) : ∃ u : ℕ → α, StrictAnti u ∧ (∀ n, u n ∈ Ioo x y) ∧ Tendsto u atTop (𝓝 x) := by
   simpa using! exists_seq_strictMono_tendsto' (α := αᵒᵈ) (OrderDual.toDual_lt_toDual.2 hy)
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 theorem exists_seq_strictAnti_tendsto [DenselyOrdered α] [NoMaxOrder α] [FirstCountableTopology α]
     (x : α) : ∃ u : ℕ → α, StrictAnti u ∧ (∀ n, x < u n) ∧ Tendsto u atTop (𝓝 x) :=
   exists_seq_strictMono_tendsto (α := αᵒᵈ) x
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 theorem exists_seq_strictAnti_tendsto_nhdsWithin [DenselyOrdered α] [NoMaxOrder α]
     [FirstCountableTopology α] (x : α) :
     ∃ u : ℕ → α, StrictAnti u ∧ (∀ n, x < u n) ∧ Tendsto u atTop (𝓝[>] x) :=
@@ -340,6 +347,7 @@ theorem exists_seq_strictAnti_strictMono_tendsto [DenselyOrdered α] [FirstCount
     ⟨u, v, hu_anti, hv_mono, hu_mem, fun l => ⟨(hu_mem 0).1.trans (hv_mem l).1, (hv_mem l).2⟩,
       fun k l => (hu_anti.antitone zero_le).trans_lt (hv_mem l).1, hux, hvy⟩
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 theorem exists_seq_tendsto_sInf {α : Type*} [ConditionallyCompleteLinearOrder α]
     [TopologicalSpace α] [OrderTopology α] [FirstCountableTopology α] {S : Set α} (hS : S.Nonempty)
     (hS' : BddBelow S) : ∃ u : ℕ → α, Antitone u ∧ Tendsto u atTop (𝓝 (sInf S)) ∧ ∀ n, u n ∈ S :=
@@ -348,25 +356,41 @@ theorem exists_seq_tendsto_sInf {α : Type*} [ConditionallyCompleteLinearOrder �
 theorem Dense.exists_seq_strictAnti_tendsto_of_lt [DenselyOrdered α] [FirstCountableTopology α]
     {s : Set α} (hs : Dense s) {x y : α} (hy : x < y) :
     ∃ u : ℕ → α, StrictAnti u ∧ (∀ n, u n ∈ (Ioo x y ∩ s)) ∧ Tendsto u atTop (𝓝 x) := by
-  simpa using! hs.exists_seq_strictMono_tendsto_of_lt (α := αᵒᵈ) (OrderDual.toDual_lt_toDual.2 hy)
+  have hnonempty : (Ioo x y ∩ s).Nonempty := by
+    obtain ⟨z, hzs, hz⟩ := hs.exists_between hy
+    exact ⟨z, mem_inter hz hzs⟩
+  have hx : IsGLB (Ioo x y ∩ s) x := hs.isGLB_inter_iff isOpen_Ioo |>.mpr <| isGLB_Ioo hy
+  apply hx.exists_seq_strictAnti_tendsto_of_notMem (by simp) hnonempty |>.imp
+  simp_all
 
 theorem Dense.exists_seq_strictAnti_tendsto [DenselyOrdered α] [NoMaxOrder α]
     [FirstCountableTopology α] {s : Set α} (hs : Dense s) (x : α) :
-    ∃ u : ℕ → α, StrictAnti u ∧ (∀ n, u n ∈ (Ioi x ∩ s)) ∧ Tendsto u atTop (𝓝 x) :=
-  hs.exists_seq_strictMono_tendsto (α := αᵒᵈ) x
+    ∃ u : ℕ → α, StrictAnti u ∧ (∀ n, u n ∈ (Ioi x ∩ s)) ∧ Tendsto u atTop (𝓝 x) := by
+  obtain ⟨y, hy⟩ := exists_gt x
+  apply hs.exists_seq_strictAnti_tendsto_of_lt (exists_gt x).choose_spec |>.imp
+  simp_all
 
 theorem DenseRange.exists_seq_strictAnti_tendsto_of_lt {β : Type*} [LinearOrder β]
     [DenselyOrdered α] [FirstCountableTopology α] {f : β → α} {x y : α} (hf : DenseRange f)
     (hmono : Monotone f) (hlt : x < y) :
     ∃ u : ℕ → β, StrictAnti u ∧ (∀ n, f (u n) ∈ Ioo x y) ∧ Tendsto (f ∘ u) atTop (𝓝 x) := by
-  simpa using! hf.exists_seq_strictMono_tendsto_of_lt (α := αᵒᵈ) (β := βᵒᵈ) hmono.dual
-    (OrderDual.toDual_lt_toDual.2 hlt)
+  rcases Dense.exists_seq_strictAnti_tendsto_of_lt hf hlt with ⟨u, hu, huxyf, hlim⟩
+  have huxy (n : ℕ) : u n ∈ Ioo x y := (huxyf n).1
+  have huf (n : ℕ) : u n ∈ range f := (huxyf n).2
+  choose v hv using huf
+  obtain rfl : f ∘ v = u := funext hv
+  exact ⟨v, fun a b hlt ↦ hmono.reflect_lt <| hu hlt, huxy, hlim⟩
 
 theorem DenseRange.exists_seq_strictAnti_tendsto {β : Type*} [LinearOrder β] [DenselyOrdered α]
     [NoMaxOrder α] [FirstCountableTopology α] {f : β → α} (hf : DenseRange f) (hmono : Monotone f)
     (x : α) :
-    ∃ u : ℕ → β, StrictAnti u ∧ (∀ n, f (u n) ∈ Ioi x) ∧ Tendsto (f ∘ u) atTop (𝓝 x) :=
-  hf.exists_seq_strictMono_tendsto (α := αᵒᵈ) (β := βᵒᵈ) hmono.dual x
+    ∃ u : ℕ → β, StrictAnti u ∧ (∀ n, f (u n) ∈ Ioi x) ∧ Tendsto (f ∘ u) atTop (𝓝 x) := by
+  rcases Dense.exists_seq_strictAnti_tendsto hf x with ⟨u, hu, huxf, hlim⟩
+  have hux (n : ℕ) : u n ∈ Ioi x := (huxf n).1
+  have huf (n : ℕ) : u n ∈ range f := (huxf n).2
+  choose v hv using huf
+  obtain rfl : f ∘ v = u := funext hv
+  exact ⟨v, fun a b hlt ↦ hmono.reflect_lt <| hu hlt, hux, hlim⟩
 
 theorem eventually_le_const_iff_forall_gt_eventually_lt_const [FirstCountableTopology α]
     {l : Filter γ} [CountableInterFilter l] {f : γ → α} {a : α} :
@@ -387,6 +411,7 @@ theorem eventually_le_const_iff_forall_gt_eventually_lt_const [FirstCountableTop
       rw [← Set.compl_Iic, ← Set.compl_Iio, compl_inj_iff] at H0
       simpa [← Set.mem_Iic, ← Set.mem_Iio, H0] using hx
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual existing eventually_le_const_iff_forall_gt_eventually_lt_const]
 theorem eventually_const_le_iff_forall_lt_eventually_const_lt [FirstCountableTopology α]
     {l : Filter γ} [CountableInterFilter l] {f : γ → α} {a : α} :

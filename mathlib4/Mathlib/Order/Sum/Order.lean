@@ -595,6 +595,7 @@ theorem sumAssoc_symm_apply_inr_inl : (sumAssoc α β γ).symm (inr (inl b)) = i
 theorem sumAssoc_symm_apply_inr_inr : (sumAssoc α β γ).symm (inr (inr c)) = inr c :=
   rfl
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- `orderDual` is distributive over `⊕` up to an order isomorphism. -/
 def sumDualDistrib (α β : Type*) [LE α] [LE β] : (α ⊕ β)ᵒᵈ ≃o αᵒᵈ ⊕ βᵒᵈ :=
   { Equiv.refl _ with
@@ -607,18 +608,22 @@ def sumDualDistrib (α β : Type*) [LE α] [LE β] : (α ⊕ β)ᵒᵈ ≃o α�
       · change inr (toDual a) ≤ inr (toDual b) ↔ toDual (inr a) ≤ toDual (inr b)
         simp [toDual_le_toDual, inr_le_inr_iff] }
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp]
 theorem sumDualDistrib_inl : sumDualDistrib α β (toDual (inl a)) = inl (toDual a) :=
   rfl
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp]
 theorem sumDualDistrib_inr : sumDualDistrib α β (toDual (inr b)) = inr (toDual b) :=
   rfl
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp]
 theorem sumDualDistrib_symm_inl : (sumDualDistrib α β).symm (inl (toDual a)) = toDual (inl a) :=
   rfl
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp]
 theorem sumDualDistrib_symm_inr : (sumDualDistrib α β).symm (inr (toDual b)) = toDual (inr b) :=
   rfl
@@ -691,6 +696,7 @@ theorem sumLexAssoc_symm_apply_inr_inl : (sumLexAssoc α β γ).symm (inr (inl b
 theorem sumLexAssoc_symm_apply_inr_inr : (sumLexAssoc α β γ).symm (inr (inr c)) = inr c :=
   rfl
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- `OrderDual` is antidistributive over `⊕ₗ` up to an order isomorphism. -/
 def sumLexDualAntidistrib (α β : Type*) [LE α] [LE β] : (α ⊕ₗ β)ᵒᵈ ≃o βᵒᵈ ⊕ₗ αᵒᵈ :=
   { Equiv.sumComm α β with
@@ -709,21 +715,25 @@ def sumLexDualAntidistrib (α β : Type*) [LE α] [LE β] : (α ⊕ₗ β)ᵒᵈ
             toDual (toLex <| inr a) ≤ toDual (toLex <| inr b)
         simp [toDual_le_toDual] }
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp]
 theorem sumLexDualAntidistrib_inl :
     sumLexDualAntidistrib α β (toDual (inl a)) = inr (toDual a) :=
   rfl
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp]
 theorem sumLexDualAntidistrib_inr :
     sumLexDualAntidistrib α β (toDual (inr b)) = inl (toDual b) :=
   rfl
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp]
 theorem sumLexDualAntidistrib_symm_inl :
     (sumLexDualAntidistrib α β).symm (inl (toDual b)) = toDual (inr b) :=
   rfl
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp]
 theorem sumLexDualAntidistrib_symm_inr :
     (sumLexDualAntidistrib α β).symm (inr (toDual a)) = toDual (inl a) :=

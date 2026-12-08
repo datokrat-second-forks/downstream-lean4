@@ -79,6 +79,7 @@ end Valuation
 
 namespace AddValuation
 
+
 variable {R Γ₀ : Type*}
 variable [CommRing R] [LinearOrderedAddCommMonoidWithTop Γ₀]
 variable (v : AddValuation R Γ₀)
@@ -86,36 +87,36 @@ variable (v : AddValuation R Γ₀)
 /-- If `hJ : J ⊆ supp v` then `onQuotVal hJ` is the induced function on `R / J` as a function.
 Note: it's just the function; the valuation is `onQuot hJ`. -/
 def onQuotVal {J : Ideal R} (hJ : J ≤ supp v) : R ⧸ J → Γ₀ :=
-  Valuation.onQuotVal v hJ
+  fun q => OrderDual.ofDual (Multiplicative.toAdd (Valuation.onQuotVal v.toValuation' hJ q))
 
 /-- The extension of valuation `v` on `R` to valuation on `R / J` if `J ⊆ supp v`. -/
 def onQuot {J : Ideal R} (hJ : J ≤ supp v) : AddValuation (R ⧸ J) Γ₀ :=
-  Valuation.onQuot v hJ
+  ofValuation' (Valuation.onQuot v.toValuation' hJ)
 
 @[simp]
 theorem onQuot_comap_eq {J : Ideal R} (hJ : J ≤ supp v) :
     (v.onQuot hJ).comap (Ideal.Quotient.mk J) = v :=
-  Valuation.onQuot_comap_eq v hJ
+  congrArg ofValuation' (Valuation.onQuot_comap_eq v.toValuation' hJ)
 
 theorem comap_supp {S : Type*} [CommRing S] (f : S →+* R) :
     supp (v.comap f) = Ideal.comap f v.supp :=
-  Valuation.comap_supp v f
+  Valuation.comap_supp v.toValuation' f
 
 theorem self_le_supp_comap (J : Ideal R) (v : AddValuation (R ⧸ J) Γ₀) :
     J ≤ (v.comap (Ideal.Quotient.mk J)).supp :=
-  Valuation.self_le_supp_comap J v
+  Valuation.self_le_supp_comap J v.toValuation'
 
 @[simp]
 theorem comap_onQuot_eq (J : Ideal R) (v : AddValuation (R ⧸ J) Γ₀) :
     (v.comap (Ideal.Quotient.mk J)).onQuot (v.self_le_supp_comap J) = v :=
-  Valuation.comap_onQuot_eq J v
+  congrArg ofValuation' (Valuation.comap_onQuot_eq J v.toValuation')
 
 /-- The quotient valuation on `R / J` has support `(supp v) / J` if `J ⊆ supp v`. -/
 theorem supp_quot {J : Ideal R} (hJ : J ≤ supp v) :
     supp (v.onQuot hJ) = (supp v).map (Ideal.Quotient.mk J) :=
-  Valuation.supp_quot v hJ
+  Valuation.supp_quot v.toValuation' hJ
 
-theorem supp_quot_supp : supp ((Valuation.onQuot v) le_rfl) = 0 :=
-  Valuation.supp_quot_supp v
+theorem supp_quot_supp : supp (v.onQuot le_rfl) = 0 :=
+  Valuation.supp_quot_supp v.toValuation'
 
 end AddValuation

@@ -128,10 +128,14 @@ theorem valuation_of_unit_eq (x : Rˣ) :
     exact v.intValuation_le_one _
 
 /-- The multiplicative `v`-adic valuation on `Kˣ` modulo `n`-th powers. -/
-def valuationOfNeZeroMod (n : ℕ) : (K/n) →* Multiplicative (ZMod n) :=
-  QuotientGroup.lift _ ((Int.castAddHom (ZMod n)).toMultiplicative.comp v.valuationOfNeZero) <| by
-    rintro _ ⟨x, rfl⟩
-    simp
+def valuationOfNeZeroMod (n : ℕ) : (K / n) →* Multiplicative (ZMod n) :=
+  QuotientGroup.lift (powMonoidHom n : Kˣ →* Kˣ).range
+    ((AddMonoidHom.toMultiplicative (Int.castAddHom (ZMod n))).comp v.valuationOfNeZero)
+    (by
+      rintro _ ⟨x, rfl⟩
+      simp only [MonoidHom.mem_ker, powMonoidHom_apply, map_pow, MonoidHom.coe_comp,
+        Function.comp_apply, AddMonoidHom.toMultiplicative_apply_apply, Int.coe_castAddHom]
+      rw [← ofAdd_nsmul, ofAdd_eq_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul])
 
 @[simp]
 theorem valuationOfNeZeroMod_mk (n : ℕ) (x : Kˣ) :
@@ -143,8 +147,9 @@ theorem valuationOfNeZeroMod_mk_eq_one_iff {n : ℕ} {x : Kˣ} :
   simp [ZMod.intCast_zmod_eq_zero_iff_dvd]
 
 theorem valuation_of_unit_mod_eq (n : ℕ) (x : Rˣ) :
-    v.valuationOfNeZeroMod n (Units.map (algebraMap R K : R →* K) x : K/n) = 1 := by
-  simp
+    v.valuationOfNeZeroMod n (Units.map (algebraMap R K : R →* K) x : K / n) = 1 := by
+  rw [valuationOfNeZeroMod, QuotientGroup.lift_mk, MonoidHom.comp_apply, valuation_of_unit_eq,
+    map_one]
 
 end HeightOneSpectrum
 

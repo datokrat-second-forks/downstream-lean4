@@ -56,7 +56,7 @@ variable {α β γ δ : Type*} {ι : Sort*} {s t u : Set α}
   `MeasurableSet.iUnion` instead. -/
   measurableSet_iUnion : ∀ f : ℕ → Set α, (∀ i, MeasurableSet' (f i)) → MeasurableSet' (⋃ i, f i)
 
-instance [h : MeasurableSpace α] : MeasurableSpace αᵒᵈ := h
+instance [MeasurableSpace α] : MeasurableSpace αᵒᵈ := via_inst (MeasurableSpace α)
 
 /-- `MeasurableSet s` means that `s` is measurable (in the ambient measure space on `α`) -/
 @[wikidata Q3054889]

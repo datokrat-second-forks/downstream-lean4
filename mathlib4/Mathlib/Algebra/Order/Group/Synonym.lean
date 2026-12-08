@@ -27,36 +27,36 @@ variable {α β : Type*}
 namespace OrderDual
 
 set_option backward.inferInstanceAs.wrap.instances false in
-@[to_additive] instance [One α] : One αᵒᵈ := inferInstanceAs <| One α
+@[to_additive] instance [One α] : One αᵒᵈ := via_inst (One α)
 
 set_option backward.inferInstanceAs.wrap.instances false in
-@[to_additive] instance [Mul α] : Mul αᵒᵈ := inferInstanceAs <| Mul α
+@[to_additive] instance [Mul α] : Mul αᵒᵈ := via_inst (Mul α)
 
 set_option backward.inferInstanceAs.wrap.instances false in
-@[to_additive] instance [Inv α] : Inv αᵒᵈ := inferInstanceAs <| Inv α
+@[to_additive] instance [Inv α] : Inv αᵒᵈ := via_inst (Inv α)
 
 set_option backward.inferInstanceAs.wrap.instances false in
-@[to_additive] instance [Div α] : Div αᵒᵈ := inferInstanceAs <| Div α
+@[to_additive] instance [Div α] : Div αᵒᵈ := via_inst (Div α)
 
 set_option backward.inferInstanceAs.wrap.instances false in
 @[to_additive (attr := to_additive) (reorder := 1 2) OrderDual.instSMul]
-instance [Pow α β] : Pow αᵒᵈ β := inferInstanceAs <| Pow α β
+instance [Pow α β] : Pow αᵒᵈ β := via_inst (Pow α β)
 
 set_option backward.inferInstanceAs.wrap.instances false in
 @[to_additive (attr := to_additive) (reorder := 1 2) OrderDual.instSMul']
-instance [Pow α β] : Pow α βᵒᵈ := inferInstanceAs <| Pow α β
+instance [Pow α β] : Pow α βᵒᵈ := via_inst (Pow α β)
 
-@[to_additive] instance [Semigroup α] : Semigroup αᵒᵈ := inferInstanceAs <| Semigroup α
+@[to_additive] instance [Semigroup α] : Semigroup αᵒᵈ := via_inst (Semigroup α)
 
-@[to_additive] instance [CommSemigroup α] : CommSemigroup αᵒᵈ := inferInstanceAs <| CommSemigroup α
+@[to_additive] instance [CommSemigroup α] : CommSemigroup αᵒᵈ := via_inst (CommSemigroup α)
 
 @[to_additive]
 instance [Mul α] [IsLeftCancelMul α] : IsLeftCancelMul αᵒᵈ :=
-  inferInstanceAs <| IsLeftCancelMul α
+  via_inst (IsLeftCancelMul α)
 
 @[to_additive]
 instance [Mul α] [IsRightCancelMul α] : IsRightCancelMul αᵒᵈ :=
-  inferInstanceAs <| IsRightCancelMul α
+  via_inst (IsRightCancelMul α)
 
 @[to_additive]
 instance [Mul α] [IsCancelMul α] : IsCancelMul αᵒᵈ where
@@ -68,44 +68,44 @@ instance [LeftCancelSemigroup α] : LeftCancelSemigroup αᵒᵈ where
 instance [RightCancelSemigroup α] : RightCancelSemigroup αᵒᵈ where
 
 @[to_additive]
-instance [MulOneClass α] : MulOneClass αᵒᵈ := inferInstanceAs <| MulOneClass α
+instance [MulOneClass α] : MulOneClass αᵒᵈ := via_inst (MulOneClass α)
 
 @[to_additive]
-instance [Monoid α] : Monoid αᵒᵈ := inferInstanceAs <| Monoid α
+instance [Monoid α] : Monoid αᵒᵈ := via_inst (Monoid α)
 
 @[to_additive]
-instance [CommMonoid α] : CommMonoid αᵒᵈ := inferInstanceAs <| CommMonoid α
+instance [CommMonoid α] : CommMonoid αᵒᵈ := via_inst (CommMonoid α)
 
 @[to_additive]
-instance [LeftCancelMonoid α] : LeftCancelMonoid αᵒᵈ := inferInstanceAs <| LeftCancelMonoid α
+instance [LeftCancelMonoid α] : LeftCancelMonoid αᵒᵈ := via_inst (LeftCancelMonoid α)
 
 @[to_additive]
-instance [RightCancelMonoid α] : RightCancelMonoid αᵒᵈ := inferInstanceAs <| RightCancelMonoid α
+instance [RightCancelMonoid α] : RightCancelMonoid αᵒᵈ := via_inst (RightCancelMonoid α)
 
 @[to_additive]
-instance [CancelMonoid α] : CancelMonoid αᵒᵈ := inferInstanceAs <| CancelMonoid α
+instance [CancelMonoid α] : CancelMonoid αᵒᵈ := via_inst (CancelMonoid α)
 
 @[to_additive]
-instance [CancelCommMonoid α] : CancelCommMonoid αᵒᵈ := inferInstanceAs <| CancelCommMonoid α
+instance [CancelCommMonoid α] : CancelCommMonoid αᵒᵈ := via_inst (CancelCommMonoid α)
 
 @[to_additive]
-instance [InvolutiveInv α] : InvolutiveInv αᵒᵈ := inferInstanceAs <| InvolutiveInv α
+instance [InvolutiveInv α] : InvolutiveInv αᵒᵈ := via_inst (InvolutiveInv α)
 
 @[to_additive]
-instance [DivInvMonoid α] : DivInvMonoid αᵒᵈ := inferInstanceAs <| DivInvMonoid α
+instance [DivInvMonoid α] : DivInvMonoid αᵒᵈ := via_inst (DivInvMonoid α)
 
 @[to_additive]
-instance [DivisionMonoid α] : DivisionMonoid αᵒᵈ := inferInstanceAs <| DivisionMonoid α
+instance [DivisionMonoid α] : DivisionMonoid αᵒᵈ := via_inst (DivisionMonoid α)
 
 @[to_additive]
 instance [DivisionCommMonoid α] : DivisionCommMonoid αᵒᵈ :=
-  inferInstanceAs <| DivisionCommMonoid α
+  via_inst (DivisionCommMonoid α)
 
 @[to_additive]
-instance [Group α] : Group αᵒᵈ := inferInstanceAs <| Group α
+instance [Group α] : Group αᵒᵈ := via_inst (Group α)
 
 @[to_additive]
-instance [CommGroup α] : CommGroup αᵒᵈ := inferInstanceAs <| CommGroup α
+instance [CommGroup α] : CommGroup αᵒᵈ := via_inst (CommGroup α)
 
 end OrderDual
 
@@ -115,8 +115,10 @@ theorem toDual_one [One α] : toDual (1 : α) = 1 := rfl
 @[to_additive (attr := simp)]
 theorem ofDual_one [One α] : (ofDual 1 : α) = 1 := rfl
 
-@[to_additive (attr := simp)] lemma toDual_eq_one [One α] {a : α} : toDual a = 1 ↔ a = 1 := .rfl
-@[to_additive (attr := simp)] lemma ofDual_eq_one [One α] {a : αᵒᵈ} : ofDual a = 1 ↔ a = 1 := .rfl
+@[to_additive (attr := simp)]
+lemma toDual_eq_one [One α] {a : α} : toDual a = 1 ↔ a = 1 := toDual_inj
+@[to_additive (attr := simp)]
+lemma ofDual_eq_one [One α] {a : αᵒᵈ} : ofDual a = 1 ↔ a = 1 := ofDual_inj (b := 1)
 
 @[to_additive (attr := simp)]
 theorem toDual_mul [Mul α] (a b : α) : toDual (a * b) = toDual a * toDual b := rfl
@@ -152,22 +154,34 @@ section Monoid
 variable [Monoid α]
 
 @[to_additive (attr := simp)]
-lemma isLeftRegular_toDual {a : α} : IsLeftRegular (toDual a) ↔ IsLeftRegular a := .rfl
+lemma isLeftRegular_toDual {a : α} : IsLeftRegular (toDual a) ↔ IsLeftRegular a :=
+  ⟨fun h _ _ hxy ↦ congrArg ofDual' (h (congrArg toDual' hxy)),
+    fun h _ _ hxy ↦ congrArg toDual' (h (congrArg ofDual' hxy))⟩
 
 @[to_additive (attr := simp)]
-lemma isLeftRegular_ofDual {a : αᵒᵈ} : IsLeftRegular (ofDual a) ↔ IsLeftRegular a := .rfl
+lemma isLeftRegular_ofDual {a : αᵒᵈ} : IsLeftRegular (ofDual a) ↔ IsLeftRegular a :=
+  ⟨fun h _ _ hxy ↦ congrArg toDual' (h (congrArg ofDual' hxy)),
+    fun h _ _ hxy ↦ congrArg ofDual' (h (congrArg toDual' hxy))⟩
 
 @[to_additive (attr := simp)]
-lemma isRightRegular_toDual {a : α} : IsRightRegular (toDual a) ↔ IsRightRegular a := .rfl
+lemma isRightRegular_toDual {a : α} : IsRightRegular (toDual a) ↔ IsRightRegular a :=
+  ⟨fun h _ _ hxy ↦ congrArg ofDual' (h (congrArg toDual' hxy)),
+    fun h _ _ hxy ↦ congrArg toDual' (h (congrArg ofDual' hxy))⟩
 
 @[to_additive (attr := simp)]
-lemma isRightRegular_ofDual {a : αᵒᵈ} : IsRightRegular (ofDual a) ↔ IsRightRegular a := .rfl
+lemma isRightRegular_ofDual {a : αᵒᵈ} : IsRightRegular (ofDual a) ↔ IsRightRegular a :=
+  ⟨fun h _ _ hxy ↦ congrArg toDual' (h (congrArg ofDual' hxy)),
+    fun h _ _ hxy ↦ congrArg ofDual' (h (congrArg toDual' hxy))⟩
 
 @[to_additive (attr := simp)]
-lemma isRegular_toDual {a : α} : IsRegular (toDual a) ↔ IsRegular a := .rfl
+lemma isRegular_toDual {a : α} : IsRegular (toDual a) ↔ IsRegular a :=
+  ⟨fun h ↦ ⟨isLeftRegular_toDual.1 h.left, isRightRegular_toDual.1 h.right⟩,
+    fun h ↦ ⟨isLeftRegular_toDual.2 h.left, isRightRegular_toDual.2 h.right⟩⟩
 
 @[to_additive (attr := simp)]
-lemma isRegular_ofDual {a : αᵒᵈ} : IsRegular (ofDual a) ↔ IsRegular a := .rfl
+lemma isRegular_ofDual {a : αᵒᵈ} : IsRegular (ofDual a) ↔ IsRegular a :=
+  ⟨fun h ↦ ⟨isLeftRegular_ofDual.1 h.left, isRightRegular_ofDual.1 h.right⟩,
+    fun h ↦ ⟨isLeftRegular_ofDual.2 h.left, isRightRegular_ofDual.2 h.right⟩⟩
 
 end Monoid
 

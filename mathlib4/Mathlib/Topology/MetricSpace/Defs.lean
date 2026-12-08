@@ -230,8 +230,8 @@ section
 
 variable [Dist X]
 
-instance : Dist (Additive X) := ‹Dist X›
-instance : Dist (Multiplicative X) := ‹Dist X›
+instance : Dist (Additive X) := via_inst (Dist X)
+instance : Dist (Multiplicative X) := via_inst (Dist X)
 
 @[simp] theorem dist_ofMul (a b : X) : dist (ofMul a) (ofMul b) = dist a b := rfl
 
@@ -243,8 +243,8 @@ instance : Dist (Multiplicative X) := ‹Dist X›
 
 end
 
-instance [MetricSpace X] : MetricSpace (Additive X) := ‹MetricSpace X›
-instance [MetricSpace X] : MetricSpace (Multiplicative X) := ‹MetricSpace X›
+instance [MetricSpace X] : MetricSpace (Additive X) := via_inst (MetricSpace X)
+instance [MetricSpace X] : MetricSpace (Multiplicative X) := via_inst (MetricSpace X)
 
 /-!
 ### Order dual
@@ -258,7 +258,7 @@ section
 
 variable [Dist X]
 
-instance : Dist Xᵒᵈ := ‹Dist X›
+instance : Dist Xᵒᵈ := via_inst (Dist X)
 
 @[simp] theorem dist_toDual (a b : X) : dist (toDual a) (toDual b) = dist a b := rfl
 
@@ -266,4 +266,4 @@ instance : Dist Xᵒᵈ := ‹Dist X›
 
 end
 
-instance [MetricSpace X] : MetricSpace Xᵒᵈ := ‹MetricSpace X›
+instance [MetricSpace X] : MetricSpace Xᵒᵈ := via_inst (MetricSpace X)

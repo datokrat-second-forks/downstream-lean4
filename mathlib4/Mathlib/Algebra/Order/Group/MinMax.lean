@@ -50,16 +50,18 @@ variable {α : Type*} [CommGroup α] [LinearOrder α] [IsOrderedMonoid α]
 
 @[to_additive]
 theorem min_inv_inv (a b : α) : min a⁻¹ b⁻¹ = (max a b)⁻¹ :=
-  Eq.symm <| (@Monotone.map_max α αᵒᵈ _ _ Inv.inv a b) fun _ _ =>
-    inv_le_inv_iff.mpr
+  Eq.symm <| (OrderDual.toDual_inj (b := min a⁻¹ b⁻¹)).1 <|
+    (@Monotone.map_max α αᵒᵈ _ _ (fun a ↦ OrderDual.toDual a⁻¹) a b) fun _ _ =>
+      inv_le_inv_iff.mpr
 
 @[deprecated (since := "2026-11-22"), to_additive existing min_neg_neg]
 alias min_inv_inv' := min_inv_inv
 
 @[to_additive]
 theorem max_inv_inv (a b : α) : max a⁻¹ b⁻¹ = (min a b)⁻¹ :=
-  Eq.symm <| (@Monotone.map_min α αᵒᵈ _ _ Inv.inv a b) fun _ _ =>
-    inv_le_inv_iff.mpr
+  Eq.symm <| (OrderDual.toDual_inj (b := max a⁻¹ b⁻¹)).1 <|
+    (@Monotone.map_min α αᵒᵈ _ _ (fun a ↦ OrderDual.toDual a⁻¹) a b) fun _ _ =>
+      inv_le_inv_iff.mpr
 
 @[deprecated (since := "2026-11-22"), to_additive existing max_neg_neg]
 alias max_inv_inv' := max_inv_inv

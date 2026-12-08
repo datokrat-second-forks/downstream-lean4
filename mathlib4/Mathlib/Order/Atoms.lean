@@ -96,8 +96,8 @@ theorem minimal_ne_bot_iff : Minimal (· ≠ ⊥) a ↔ IsAtom a := by
 lemma IsAtom.ne_bot (ha : IsAtom a) : a ≠ ⊥ := ha.1
 
 @[to_dual (attr := simp)]
-theorem isCoatom_dual_iff_isAtom {a : α} : IsCoatom (OrderDual.toDual a) ↔ IsAtom a :=
-  Iff.rfl
+theorem isCoatom_dual_iff_isAtom {a : α} : IsCoatom (OrderDual.toDual a) ↔ IsAtom a := by
+  simp [IsCoatom, IsAtom, OrderDual.forall, ← OrderDual.toDual_bot]
 
 @[to_dual] alias ⟨_, IsAtom.dual⟩ := isCoatom_dual_iff_isAtom
 
@@ -282,6 +282,7 @@ lemma IsAtomic.exists_atom [OrderBot α] [Nontrivial α] [IsAtomic α] : ∃ a :
 
 variable {α}
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual (attr := simp)]
 theorem isCoatomic_dual_iff_isAtomic [OrderBot α] : IsCoatomic αᵒᵈ ↔ IsAtomic α :=
   ⟨fun h => ⟨fun b => by apply h.eq_top_or_exists_le_coatom⟩, fun h =>
@@ -404,7 +405,8 @@ theorem isAtomic_of_orderBot_wellFounded_lt [OrderBot α]
 @[deprecated WellFoundedLT.isStronglyAtomic +typeChanged (since := "2026-08-01")]
 theorem isCoatomic_of_orderTop_gt_wellFounded [OrderTop α]
     (h : WellFounded ((· > ·) : α → α → Prop)) : IsCoatomic α :=
-  isAtomic_dual_iff_isCoatomic.1 (@isAtomic_of_orderBot_wellFounded_lt αᵒᵈ _ _ h)
+  isAtomic_dual_iff_isCoatomic.1
+    (@isAtomic_of_orderBot_wellFounded_lt αᵒᵈ _ _ (InvImage.wf OrderDual.ofDual h))
 
 namespace BooleanAlgebra
 
@@ -467,6 +469,7 @@ export IsCoatomistic (isGLB_coatoms)
 
 variable {α}
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual (attr := simp)]
 theorem isCoatomistic_dual_iff_isAtomistic [OrderBot α] : IsCoatomistic αᵒᵈ ↔ IsAtomistic α :=
   ⟨fun h => ⟨fun b => by apply h.isGLB_coatoms⟩, fun h => ⟨fun b => by apply h.isLUB_atoms⟩⟩
@@ -616,6 +619,7 @@ lemma IsSimpleOrder.of_forall_eq_top {α : Type*} [LE α] [BoundedOrder α] [Non
     IsSimpleOrder α where
   eq_bot_or_eq_top a := or_iff_not_imp_left.mpr <| h a
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 theorem isSimpleOrder_iff_isSimpleOrder_orderDual [LE α] [BoundedOrder α] :
     IsSimpleOrder α ↔ IsSimpleOrder αᵒᵈ := by
   constructor <;> intro i
@@ -914,7 +918,8 @@ theorem isAtom_iff [OrderBot α] [OrderBot β] (f : α ≃o β) (a : α) : IsAto
 @[simp, to_dual existing]
 theorem isCoatom_iff [OrderTop α] [OrderTop β] (f : α ≃o β) (a : α) :
     IsCoatom (f a) ↔ IsCoatom a :=
-  f.dual.isAtom_iff a
+  isAtom_dual_iff_isCoatom.symm.trans <|
+    (f.dual.isAtom_iff (OrderDual.toDual a)).trans isAtom_dual_iff_isCoatom
 
 theorem isSimpleOrder_iff [BoundedOrder α] [BoundedOrder β] (f : α ≃o β) :
     IsSimpleOrder α ↔ IsSimpleOrder β := by
@@ -1066,6 +1071,7 @@ instance isAtomic [∀ i, PartialOrder (π i)] [∀ i, OrderBot (π i)] [∀ i, 
     have ⟨a, ha, hab⟩ := (eq_bot_or_exists_atom_le (b i)).resolve_left hi
     by classical exact ⟨Function.update ⊥ i a, isAtom_single ha, update_le_iff.2 ⟨hab, by simp⟩⟩
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 instance isCoatomic [∀ i, PartialOrder (π i)] [∀ i, OrderTop (π i)] [∀ i, IsCoatomic (π i)] :
     IsCoatomic (∀ i, π i) :=
   isAtomic_dual_iff_isCoatomic.1 <|
@@ -1085,6 +1091,7 @@ instance isAtomistic [∀ i, PartialOrder (π i)] [∀ i, OrderBot (π i)] [∀ 
     · refine fun j hj ↦ (isLUB_atoms_le (s i)).2 fun x ⟨hx₁, hx₂⟩ ↦ ?_
       exact hj ⟨Function.update ⊥ i x, ⟨⟨_, x, hx₁, rfl⟩, by simp [update_le_iff, hx₂]⟩, by simp⟩
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 instance isCoatomistic [∀ i, CompleteLattice (π i)] [∀ i, IsCoatomistic (π i)] :
     IsCoatomistic (∀ i, π i) :=
   isAtomistic_dual_iff_isCoatomistic.1 <|

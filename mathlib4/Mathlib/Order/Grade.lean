@@ -222,6 +222,7 @@ instance OrderDual.gradeOrder [GradeOrder 𝕆 α] : GradeOrder 𝕆ᵒᵈ αᵒ
   grade_strictMono := grade_strictMono.dual
   covBy_grade _ _ h := (h.ofDual.grade _).toDual
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual]
 instance OrderDual.gradeMinOrder [GradeMaxOrder 𝕆 α] : GradeMinOrder 𝕆ᵒᵈ αᵒᵈ :=
   { OrderDual.gradeOrder with isMin_grade := fun _ => IsMax.grade (α := α) 𝕆 }

@@ -37,6 +37,7 @@ part function on `Hyperreal`.
 @[expose] public noncomputable section
 
 namespace ArchimedeanClass
+
 variable
   {K : Type*} [LinearOrder K] [Field K] [IsOrderedRing K] {x y : K}
   {R : Type*} [LinearOrder R] [CommRing R] [IsStrictOrderedRing R] [Archimedean R]

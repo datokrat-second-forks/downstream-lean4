@@ -94,6 +94,7 @@ theorem supTransfiniteIterate_limit {j : J} (hj : Order.IsSuccLimit j) :
 alias transfiniteIterate_limit := supTransfiniteIterate_limit
 
 open OrderDual in
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual (dont_translate := J)]
 theorem supTransfiniteIterate_dual (j : J) :
     supTransfiniteIterate φ j i₀ = infTransfiniteIterate (toDual ∘ φ ∘ ofDual) j (toDual i₀) :=

@@ -27,7 +27,7 @@ open Finset
 instance FreeMonoid.instTwoUniqueProds {κ : Type*} : TwoUniqueProds (FreeMonoid κ) :=
   .of_mulHom ⟨Multiplicative.ofAdd ∘ (·.toList.length), by simp⟩ (fun _ _ _ _ h h' ↦ by
     simp only [FreeMonoid.ext_iff] at h ⊢
-    exact List.append_inj h h'.1)
+    exact List.append_inj h (congrArg Multiplicative.toAdd h'.1))
 
 /-- Any `FreeAddMonoid` has the `TwoUniqueSums` property. -/
 instance FreeAddMonoid.instTwoUniqueSums {κ : Type*} : TwoUniqueSums (FreeAddMonoid κ) :=

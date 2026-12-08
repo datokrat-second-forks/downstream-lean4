@@ -689,7 +689,7 @@ instance ULift.uniformSpace [UniformSpace α] : UniformSpace (ULift α) :=
 
 /-- Uniform space structure on `αᵒᵈ`. -/
 instance OrderDual.instUniformSpace [UniformSpace α] : UniformSpace (αᵒᵈ) :=
-  ‹UniformSpace α›
+  via_inst (UniformSpace α)
 
 section UniformContinuousIInf
 
@@ -749,8 +749,8 @@ variable [UniformSpace α]
 
 open Additive Multiplicative
 
-instance : UniformSpace (Additive α) := ‹UniformSpace α›
-instance : UniformSpace (Multiplicative α) := ‹UniformSpace α›
+instance : UniformSpace (Additive α) := via_inst (UniformSpace α)
+instance : UniformSpace (Multiplicative α) := via_inst (UniformSpace α)
 
 @[fun_prop]
 theorem uniformContinuous_ofMul : UniformContinuous (ofMul : α → Additive α) :=

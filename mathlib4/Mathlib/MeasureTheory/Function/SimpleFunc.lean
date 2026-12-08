@@ -100,8 +100,10 @@ theorem coe_ofMonotone [LinearOrder α] [TopologicalSpace α] [OrderClosedTopolo
 /-- An antitone function with finite range, viewed as a simple function. -/
 def ofAntitone [LinearOrder α] [TopologicalSpace α] [OrderClosedTopology α]
     [OpensMeasurableSpace α] [PartialOrder β] (f : α → β) (hf : Antitone f)
-    (hfin : (Set.range f).Finite) : α →ₛ β :=
-  ofMonotone (β := βᵒᵈ) f hf hfin
+    (hfin : (Set.range f).Finite) : α →ₛ β where
+  toFun := f
+  measurableSet_fiber' _ := (Set.ordConnected_singleton.preimage_anti hf).measurableSet
+  finite_range' := hfin
 
 @[simp]
 theorem coe_ofAntitone [LinearOrder α] [TopologicalSpace α] [OrderClosedTopology α]

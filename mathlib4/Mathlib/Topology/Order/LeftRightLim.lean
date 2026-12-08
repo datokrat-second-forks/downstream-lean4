@@ -322,34 +322,42 @@ variable {α β : Type*} [LinearOrder α] [ConditionallyCompleteLinearOrder β] 
   [OrderTopology β] {f : α → β} (hf : Antitone f) {x y : α}
 include hf
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual rightLim_le]
 theorem le_leftLim (h : x ≤ y) : f y ≤ leftLim f x :=
   hf.dual_right.leftLim_le h
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual le_rightLim]
 theorem leftLim_le (h : x < y) : leftLim f y ≤ f x :=
   hf.dual_right.le_leftLim h
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual (attr := gcongr, mono)]
 protected theorem leftLim : Antitone (leftLim f) :=
   hf.dual_right.leftLim
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 theorem rightLim_le_leftLim (h : x ≤ y) : rightLim f y ≤ leftLim f x :=
   hf.dual_right.leftLim_le_rightLim h
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 theorem leftLim_le_rightLim (h : x < y) : leftLim f y ≤ rightLim f x :=
   hf.dual_right.rightLim_le_leftLim h
 
 variable [TopologicalSpace α] [OrderTopology α]
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual]
 theorem tendsto_leftLim (x : α) : Tendsto f (𝓝[<] x) (𝓝 (leftLim f x)) :=
   hf.dual_right.tendsto_leftLim x
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[to_dual]
 theorem tendsto_leftLim_within (x : α) : Tendsto f (𝓝[<] x) (𝓝[≥] leftLim f x) :=
   hf.dual_right.tendsto_leftLim_within x
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- An antitone function is continuous to the left at a point if and only if its left limit
 coincides with the value of the function. -/
 @[to_dual /-- An antitone function is continuous to the right at a point if and only if its right
@@ -358,6 +366,7 @@ theorem continuousWithinAt_Iio_iff_leftLim_eq :
     ContinuousWithinAt f (Iio x) x ↔ leftLim f x = f x :=
   hf.dual_right.continuousWithinAt_Iio_iff_leftLim_eq
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- An antitone function is continuous at a point if and only if its left and right limits
 coincide. -/
 theorem continuousAt_iff_leftLim_eq_rightLim : ContinuousAt f x ↔ leftLim f x = rightLim f x :=

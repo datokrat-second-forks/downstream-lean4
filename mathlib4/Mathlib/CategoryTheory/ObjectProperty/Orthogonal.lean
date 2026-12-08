@@ -66,20 +66,24 @@ lemma le_leftOrthogonal_iff_le_rightOrthogonal (Q : ObjectProperty C) :
 lemma le_leftOrthogonal_rightOrthogonal : P ≤ P.rightOrthogonal.leftOrthogonal :=
   gc_rightOrthogonal_leftOrthogonal.le_u_l P
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 lemma le_rightOrthogonal_leftOrthogonal : P ≤ P.leftOrthogonal.rightOrthogonal :=
   gc_rightOrthogonal_leftOrthogonal.dual.le_u_l P
 
 lemma antitone_rightOrthogonal : Antitone (rightOrthogonal (C := C)) :=
   gc_rightOrthogonal_leftOrthogonal.monotone_l
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 lemma antitone_leftOrthogonal : Antitone (leftOrthogonal (C := C)) :=
   gc_rightOrthogonal_leftOrthogonal.dual.monotone_l
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp]
 lemma leftOrthogonal_rightOrthogonal_leftOrthogonal :
     P.leftOrthogonal.rightOrthogonal.leftOrthogonal = P.leftOrthogonal :=
   gc_rightOrthogonal_leftOrthogonal.dual.l_u_l_eq_l P
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp]
 lemma rightOrthogonal_leftOrthogonal_rightOrthogonal :
     P.rightOrthogonal.leftOrthogonal.rightOrthogonal = P.rightOrthogonal :=

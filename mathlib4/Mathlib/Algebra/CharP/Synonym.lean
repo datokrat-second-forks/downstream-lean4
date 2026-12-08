@@ -24,12 +24,12 @@ variable {R : Type*}
 
 namespace OrderDual
 
-instance [AddMonoidWithOne R] [CharZero R] : CharZero Rᵒᵈ := inferInstanceAs <| CharZero R
+instance [AddMonoidWithOne R] [CharZero R] : CharZero Rᵒᵈ := via_inst (CharZero R)
 
-instance {p : ℕ} [AddMonoidWithOne R] [CharP R p] : CharP Rᵒᵈ p := inferInstanceAs <| CharP R p
+instance {p : ℕ} [AddMonoidWithOne R] [CharP R p] : CharP Rᵒᵈ p := via_inst (CharP R p)
 
 instance {p : ℕ} [AddMonoidWithOne R] [ExpChar R p] : ExpChar Rᵒᵈ p :=
-  inferInstanceAs <| ExpChar R p
+  via_inst (ExpChar R p)
 
 @[simp]
 theorem ringChar_eq [NonAssocSemiring R] : ringChar Rᵒᵈ = ringChar R :=

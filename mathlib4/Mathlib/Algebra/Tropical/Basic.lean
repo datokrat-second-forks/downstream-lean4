@@ -401,6 +401,8 @@ def equivMaxTropical [LinearOrder R] [Add R] : MinTropical R ≃+* MaxTropical R
   invFun a := .trop (OrderDual.ofDual a.untrop)
   map_add' a b := by simp
   map_mul' a b := by simp
+  left_inv _ := rfl
+  right_inv _ := by simp
 
 @[to_dual]
 instance [Zero R] : One (MinTropical R) :=

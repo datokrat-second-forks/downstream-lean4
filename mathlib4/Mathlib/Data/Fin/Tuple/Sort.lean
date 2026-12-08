@@ -256,6 +256,7 @@ theorem sort_perm (σ : Equiv.Perm (Fin n)) :
 theorem isStable_sort (f : Fin n → α) : IsStable f (sort f) :=
   (eq_sort_iff.mp rfl).2
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 theorem isStable_sortDesc (f : Fin n → α) : IsStable f (sortDesc f) :=
   (eq_sort_iff (f := OrderDual.toDual ∘ f) (σ := sortDesc f)).mp rfl |>.2
 

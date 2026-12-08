@@ -179,8 +179,8 @@ theorem Icc_subset_Ico_iff (h₁ : a₁ ≤ b₁) : Icc a₁ b₁ ⊆ Ico a₂ b
   rw [← coe_subset, coe_Icc, coe_Ico, Set.Icc_subset_Ico_iff h₁]
 
 @[to_dual none]
-theorem Icc_subset_Ioc_iff (h₁ : a₁ ≤ b₁) : Icc a₁ b₁ ⊆ Ioc a₂ b₂ ↔ a₂ < a₁ ∧ b₁ ≤ b₂ :=
-  (Icc_subset_Ico_iff h₁.dual).trans and_comm
+theorem Icc_subset_Ioc_iff (h₁ : a₁ ≤ b₁) : Icc a₁ b₁ ⊆ Ioc a₂ b₂ ↔ a₂ < a₁ ∧ b₁ ≤ b₂ := by
+  rw [← coe_subset, coe_Icc, coe_Ioc, Set.Icc_subset_Ioc_iff h₁]
 
 --TODO: `Ico_subset_Ioo_iff`, `Ioc_subset_Ioo_iff`
 
@@ -1022,18 +1022,21 @@ lemma strictMono_iff_forall_covBy [Preorder α] [LocallyFiniteOrder α] [Preorde
   rw [← lt_iff_transGen_covBy, transGen_eq_self] at this
   exact this hab
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- A function from a locally finite preorder is antitone if and only if it is antitone when
 restricted to pairs satisfying `a ⩿ b`. -/
 lemma antitone_iff_forall_wcovBy [Preorder α] [LocallyFiniteOrder α] [Preorder β]
     (f : α → β) : Antitone f ↔ ∀ a b : α, a ⩿ b → f b ≤ f a :=
   monotone_iff_forall_wcovBy (β := βᵒᵈ) f
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- A function from a locally finite partial order is antitone if and only if it is antitone when
 restricted to pairs satisfying `a ⋖ b`. -/
 lemma antitone_iff_forall_covBy [PartialOrder α] [LocallyFiniteOrder α] [Preorder β]
     (f : α → β) : Antitone f ↔ ∀ a b : α, a ⋖ b → f b ≤ f a :=
   monotone_iff_forall_covBy (β := βᵒᵈ) f
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- A function from a locally finite preorder is strictly antitone if and only if it is strictly
 antitone when restricted to pairs satisfying `a ⋖ b`. -/
 lemma strictAnti_iff_forall_covBy [Preorder α] [LocallyFiniteOrder α] [Preorder β]

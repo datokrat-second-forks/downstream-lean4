@@ -89,6 +89,7 @@ instance (priority := 100) [OrderTopology α] [Countable α] :
     exact Countable.mono (fun s hs => by grind) ((countable_range f1).union (countable_range f2))
   · exact OrderTopology.topology_eq_generate_intervals
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 instance [t : OrderTopology α] : OrderTopology αᵒᵈ := by
   constructor
   rcases t.topology_eq_generate_intervals with rfl
@@ -677,6 +678,7 @@ theorem countable_image_lt_image_Ioi [LinearOrder β] (f : β → α)
     [SecondCountableTopology α] : Set.Countable {x | ∃ z, f x < z ∧ ∀ y, x < y → z ≤ f y} := by
   simpa using countable_image_lt_image_Ioi_within univ f
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- For a function taking values in a second countable space, the set of points `x` for
 which the image under `f` of `(x, ∞)` is separated below from `f x` is countable. We give
 here a version relative to a set `t`. -/
@@ -689,6 +691,7 @@ theorem countable_image_gt_image_Ioi_within
     Set.Countable {x ∈ t | ∃ z, z < f x ∧ ∀ y ∈ t, x < y → f y ≤ z} :=
   countable_image_lt_image_Ioi_within (α := αᵒᵈ) t f
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- For a function taking values in a second countable space, the set of points `x` for
 which the image under `f` of `(x, ∞)` is separated below from `f x` is countable. -/
 @[to_dual

@@ -73,6 +73,25 @@ def LocallyBoundedVariationOn (f : α → E) (s : Set α) :=
 
 /-! ### Basic computations of variation -/
 
+private theorem nhdsWithin_toDual {X : Type*} [TopologicalSpace X] (t : Set X) (a : X) :
+    𝓝[⇑ofDual ⁻¹' t] (toDual a) = Filter.map toDual (𝓝[t] a) := by
+  rw [nhdsWithin, nhdsWithin, nhds_toDual, Filter.map_inf toDual.injective, Filter.map_principal,
+    Equiv.image_eq_preimage_symm, OrderDual.toDual_symm_eq]
+
+private theorem neBot_nhdsWithin_toDual {X : Type*} [TopologicalSpace X] {t : Set X} {a : X}
+    (h : (𝓝[t] a).NeBot) : (𝓝[⇑ofDual ⁻¹' t] (toDual a)).NeBot := by
+  rw [nhdsWithin_toDual]
+  exact h.map _
+
+/-- Transport a limit statement along the identification of `α` with `αᵒᵈ`.  Stated in this
+direction so that the function is determined by the hypothesis: the reverse direction is done
+by rewriting with `nhdsWithin_toDual` and `Filter.tendsto_map'_iff`, which stays first-order. -/
+private theorem tendsto_comp_ofDual {X Y : Type*} [TopologicalSpace X] {f : X → Y}
+    {t : Set X} {a : X} {l : Filter Y} (h : Tendsto f (𝓝[t] a) l) :
+    Tendsto (f ∘ ⇑ofDual) (𝓝[⇑ofDual ⁻¹' t] (toDual a)) l := by
+  rw [nhdsWithin_toDual, Filter.tendsto_map'_iff]
+  exact h
+
 namespace eVariationOn
 
 theorem nonempty_monotone_mem {s : Set α} (hs : s.Nonempty) :
@@ -245,16 +264,19 @@ Pointwise convergence on `s` is encoded here as uniform convergence on the famil
 singletons of elements of `s`.
 -/
 protected theorem lowerSemicontinuous (s : Set α) :
-    LowerSemicontinuous fun f : α →ᵤ[s.image singleton] M => eVariationOn f s := fun f ↦ by
-  apply @lowerSemicontinuous_aux _ _ _ _ (UniformOnFun α M (s.image singleton)) id (𝓝 f) f s _
+    LowerSemicontinuous fun f : α →ᵤ[s.image singleton] M =>
+      eVariationOn (UniformOnFun.toFun _ f) s := fun f ↦ by
+  apply @lowerSemicontinuous_aux _ _ _ _ (UniformOnFun α M (s.image singleton))
+    (UniformOnFun.toFun _) (𝓝 f) (UniformOnFun.toFun _ f) s _
   simpa only [UniformOnFun.tendsto_iff_tendstoUniformlyOn, mem_image, forall_exists_index, and_imp,
     forall_apply_eq_imp_iff₂, tendstoUniformlyOn_singleton_iff_tendsto] using! @tendsto_id _ (𝓝 f)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The map `(eVariationOn · s)` is lower semicontinuous for uniform convergence on `s`. -/
 theorem lowerSemicontinuous_uniformOn (s : Set α) :
-    LowerSemicontinuous fun f : α →ᵤ[{s}] M => eVariationOn f s := fun f ↦ by
-  apply @lowerSemicontinuous_aux _ _ _ _ (UniformOnFun α M {s}) id (𝓝 f) f s _
+    LowerSemicontinuous fun f : α →ᵤ[{s}] M =>
+      eVariationOn (UniformOnFun.toFun _ f) s := fun f ↦ by
+  apply @lowerSemicontinuous_aux _ _ _ _ (UniformOnFun α M {s})
+    (UniformOnFun.toFun _) (𝓝 f) (UniformOnFun.toFun _ f) s _
   have := @tendsto_id _ (𝓝 f)
   rw [UniformOnFun.tendsto_iff_tendstoUniformlyOn] at this
   simp_rw [← tendstoUniformlyOn_singleton_iff_tendsto]
@@ -602,6 +624,7 @@ protected lemma _root_.BoundedVariationOn.ofDual
     BoundedVariationOn (f ∘ ofDual) (ofDual ⁻¹' s) := by
   simpa [BoundedVariationOn] using hf
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp] lemma boundedVariation_ofDual {f : α → E} {s : Set α} :
     BoundedVariationOn (f ∘ ofDual) (ofDual ⁻¹' s) ↔ BoundedVariationOn f s :=
   ⟨fun h ↦ h.ofDual, fun h ↦ h.ofDual⟩
@@ -613,6 +636,7 @@ protected lemma _root_.LocallyBoundedVariationOn.ofDual {f : α → E} {s : Set 
   rw [← toDual_ofDual x, ← toDual_ofDual y, Icc_toDual, ← preimage_inter]
   apply BoundedVariationOn.ofDual (hf (ofDual y) (ofDual x) hy hx)
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 @[simp] lemma locallyBoundedVariation_ofDual {f : α → E} {s : Set α} :
     LocallyBoundedVariationOn (f ∘ ofDual) (ofDual ⁻¹' s) ↔ LocallyBoundedVariationOn f s :=
   ⟨fun h ↦ h.ofDual, fun h ↦ h.ofDual⟩
@@ -696,8 +720,11 @@ theorem eVariationOn_on_inter_Ici_eq_Ioi_add_edist
     (h : (𝓝[s ∩ Ioi a] a).NeBot) (ha : a ∈ s)
     (h'f : Tendsto f (𝓝[s ∩ Ioi a] a) (𝓝 l)) :
     eVariationOn f (s ∩ Ici a) = eVariationOn f (s ∩ Ioi a) + edist (f a) l := by
-  rw [← comp_ofDual f, ← comp_ofDual f]
-  exact eVariationOn_on_inter_Iic_eq_Iio_add_edist h ha h'f
+  have h' := neBot_nhdsWithin_toDual h
+  have hf' := tendsto_comp_ofDual (t := s ∩ Ioi a) h'f
+  rw [preimage_inter, ← Iio_toDual] at h' hf'
+  rw [← comp_ofDual f, ← comp_ofDual f, preimage_inter, preimage_inter, ← Iic_toDual, ← Iio_toDual]
+  simpa using eVariationOn_on_inter_Iic_eq_Iio_add_edist h' (by simpa using ha) hf'
 
 /-- If a function is continuous on the left at a point `a`, then its variations on `Iio a` and
 on `Iic a` coincide. We give a version relative to a set `s`. -/
@@ -851,6 +878,7 @@ theorem _root_.BoundedVariationOn.tendsto_eVariationOn_Ico_zero
   rw [nhdsWithin_union, tendsto_sup]
   simp [A, B]
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- If a function has bounded variation, then the variation on small open-closed
 intervals to the right of any point tends to `0`. -/
 @[to_dual existing]
@@ -874,6 +902,7 @@ theorem _root_.BoundedVariationOn.exists_tendsto_left [CompleteSpace M] [Topolog
   exact BoundedVariationOn.exists_tendsto_left_of_filter (s := s ∩ Iio x)
     (hf.mono inter_subset_left) _ (fun y hy ↦ inter_mem_nhdsWithin _ (Ici_mem_nhds hy.2)) hs
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- A bounded variation function has a limit on its right within a set. -/
 @[to_dual existing exists_tendsto_left]
 theorem _root_.BoundedVariationOn.exists_tendsto_right [CompleteSpace M] [TopologicalSpace α]
@@ -957,6 +986,7 @@ theorem _root_.LocallyBoundedVariationOn.tendsto_eVariationOn_Icc_left
   congr 1
   grind
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- If a function has locally bounded variation, then the variation on
 small closed intervals to the right of this point tends to the contribution of the point, i.e.,
 the distance between the right limit and the value at the point. -/
@@ -1085,6 +1115,7 @@ theorem _root_.BoundedVariationOn.tendsto_eVariationOn_Ici_zero
   hf.tendsto_eVariationOn_Ici_zero_of_filter _
     (fun y _ ↦ inter_mem_inf (mem_principal_self s) (Ici_mem_atTop y))
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- If a function has bounded variation, then the variation on semi-infinite closed
 intervals tends to `0` at `-∞`. -/
 @[to_dual existing]
@@ -1107,6 +1138,7 @@ theorem _root_.BoundedVariationOn.exists_tendsto_atTop [CompleteSpace M] [hM : N
   · exact hf.exists_tendsto_left_of_filter _
       (fun y hy ↦ inter_mem_inf (mem_principal_self s) (Ici_mem_atTop _)) hs
 
+unseal OrderDual OrderDual.toDual' OrderDual.ofDual' in
 /-- A bounded variation function has a limit at `-∞`. -/
 @[to_dual existing]
 theorem _root_.BoundedVariationOn.exists_tendsto_atBot [CompleteSpace M] [hM : Nonempty M]
