@@ -34,7 +34,7 @@ an absolute value on a semiring and returns the semiring. We use this to assign 
 on a semiring that depend on absolute values.
 
 This is also helpful when dealing with several absolute values on the same semiring. -/
-structure WithAbs [Semiring R] (v : AbsoluteValue R S) where
+structure +defeq WithAbs [Semiring R] (v : AbsoluteValue R S) where
   /-- Converts an element of `R` to an element of `WithAbs v`. -/
   toAbs (v) ::
   /-- Converts an element of `WithAbs v` to an element of `R`. -/
@@ -191,27 +191,25 @@ instance [SMul R T] : SMul (WithAbs v) T where
 theorem smul_left_def [SMul R T] (x : WithAbs v) (t : T) :
     x • t = ofAbs x • t := rfl
 
-instance [SMul R T] [FaithfulSMul R T] : FaithfulSMul (WithAbs v) T where
-  eq_of_smul_eq_smul h := ofAbs_injective v <| FaithfulSMul.eq_of_smul_eq_smul h
+instance [SMul R T] [FaithfulSMul R T] : FaithfulSMul (WithAbs v) T := by
+  unsealing_structure WithAbs => exact ‹FaithfulSMul R T›
 
 theorem smul_right_def [SMul T R] (t : T) (x : WithAbs v) :
     t • x = toAbs v (t • x.ofAbs) := rfl
 
-instance [SMul T R] [FaithfulSMul T R] : FaithfulSMul T (WithAbs v) where
-  eq_of_smul_eq_smul h := by
-    simp only [smul_right_def, toAbs.injEq] at h
-    exact FaithfulSMul.eq_of_smul_eq_smul fun _ ↦ h (toAbs v _)
+instance [SMul T R] [FaithfulSMul T R] : FaithfulSMul T (WithAbs v) := by
+  unsealing_structure WithAbs => exact ‹FaithfulSMul T R›
 
 instance {P : Type*} [SMul T P] [SMul R T] [SMul R P] [IsScalarTower R T P] :
-    IsScalarTower (WithAbs v) T P where
-  smul_assoc := by simp [smul_left_def]
+    IsScalarTower (WithAbs v) T P := by
+  unsealing_structure WithAbs => exact ‹IsScalarTower R T P›
 
 instance {P : Type*} [SMul P R] [SMul T R] [SMul P T]
     [IsScalarTower P T R] : IsScalarTower P T (WithAbs v) := (equiv v).isScalarTower P T
 
 instance {P : Type*} [SMul P R] [SMul P T] [SMul R T]
-    [IsScalarTower P R T] : IsScalarTower P (WithAbs v) T where
-  smul_assoc := by simp [smul_right_def, smul_left_def]
+    [IsScalarTower P R T] : IsScalarTower P (WithAbs v) T := by
+  unsealing_structure WithAbs => exact ‹IsScalarTower P R T›
 
 instance moduleLeft [AddCommMonoid T] [Module R T] : Module (WithAbs v) T :=
   fast_instance% .compHom T (equiv v).toRingHom

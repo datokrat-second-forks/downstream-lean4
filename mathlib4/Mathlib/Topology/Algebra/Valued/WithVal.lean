@@ -42,7 +42,7 @@ noncomputable section
 variable {R Γ₀ : Type*} [LinearOrderedCommGroupWithZero Γ₀]
 
 /-- Type synonym for a ring equipped with the topology coming from a valuation. -/
-structure WithVal [Ring R] (v : Valuation R Γ₀) where
+structure +defeq WithVal [Ring R] (v : Valuation R Γ₀) where
   /-- Converts an element of `R` to an element of `WithVal v`. -/
   toVal (v) ::
   /-- Converts an element of `WithVal v` to an element of `R`. -/
@@ -208,8 +208,8 @@ theorem val_apply_equiv (r : WithVal v) : v (equiv v r) = Valued.v r := rfl
 
 @[simp] theorem valued_toVal (r : R) : Valued.v (toVal v r) = v r := rfl
 
-instance [CharZero R] : CharZero (WithVal v) :=
-  .of_addMonoidHom (equiv v).symm.toAddMonoidHom (by simp) (equiv v).symm.injective
+instance [CharZero R] : CharZero (WithVal v) := by
+  unsealing_structure WithVal => exact ‹CharZero R›
 
 instance : ValuativeRel (WithVal v) := fast_instance% .ofValuation (valuation v)
 
@@ -243,27 +243,25 @@ instance [SMul R S] : SMul (WithVal v) S where
 
 theorem smul_left_def [SMul R S] (x : WithVal v) (s : S) : x • s = ofVal x • s := rfl
 
-instance [SMul R S] [FaithfulSMul R S] : FaithfulSMul (WithVal v) S where
-  eq_of_smul_eq_smul h := ofVal_injective v <| FaithfulSMul.eq_of_smul_eq_smul h
+instance [SMul R S] [FaithfulSMul R S] : FaithfulSMul (WithVal v) S := by
+  unsealing_structure WithVal => exact ‹FaithfulSMul R S›
 
 theorem smul_right_def [SMul S R] (s : S) (x : WithVal v) : s • x = toVal v (s • ofVal x) := rfl
 
-instance [SMul S R] [FaithfulSMul S R] : FaithfulSMul S (WithVal v) where
-  eq_of_smul_eq_smul h := by
-    simp only [smul_right_def, toVal.injEq] at h
-    exact FaithfulSMul.eq_of_smul_eq_smul fun r ↦ h (toVal v r)
+instance [SMul S R] [FaithfulSMul S R] : FaithfulSMul S (WithVal v) := by
+  unsealing_structure WithVal => exact ‹FaithfulSMul S R›
 
 instance {P : Type*} [SMul S P] [SMul R S] [SMul R P]
-    [IsScalarTower R S P] (v : Valuation R Γ₀) : IsScalarTower (WithVal v) S P where
-  smul_assoc := by simp [smul_left_def]
+    [IsScalarTower R S P] (v : Valuation R Γ₀) : IsScalarTower (WithVal v) S P := by
+  unsealing_structure WithVal => exact ‹IsScalarTower R S P›
 
 instance {P : Type*} [Ring S] [SMul P S] [SMul R S] [SMul P R]
     [IsScalarTower P R S] (v : Valuation S Γ₀) : IsScalarTower P R (WithVal v) :=
   (equiv v).isScalarTower P R
 
 instance {P : Type*} [Ring S] [SMul P R] [SMul S R] [SMul P S]
-    [IsScalarTower P S R] (v : Valuation S Γ₀) : IsScalarTower P (WithVal v) R where
-  smul_assoc := by simp [smul_right_def, smul_left_def, -toVal_smul]
+    [IsScalarTower P S R] (v : Valuation S Γ₀) : IsScalarTower P (WithVal v) R := by
+  unsealing_structure WithVal => exact ‹IsScalarTower P S R›
 
 instance [AddCommMonoid S] [Module R S] : Module (WithVal v) S :=
   fast_instance% .compHom S (equiv v).toRingHom
