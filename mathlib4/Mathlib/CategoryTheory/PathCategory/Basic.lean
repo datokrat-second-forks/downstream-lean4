@@ -31,30 +31,31 @@ namespace CategoryTheory
 
 section
 
--- TODO: Make `Paths` a one-field structure
 /-- A type synonym for the category of paths in a quiver.
 -/
-@[implicit_reducible]
-def Paths (V : Type u₁) : Type u₁ := V
+@[ext]
+structure Paths (V : Type u₁) : Type u₁ where
+  as : V
 
-instance (V : Type u₁) [Inhabited V] : Inhabited (Paths V) := ⟨(default : V)⟩
+instance (V : Type u₁) [Inhabited V] : Inhabited (Paths V) := ⟨⟨default⟩⟩
 instance (V : Type u₁) [Unique V] : Unique (Paths V) where
-  uniq _ := Subsingleton.elim (α := V) _ _
+  default := ⟨default⟩
+  uniq _ := Paths.ext (Subsingleton.elim (α := V) _ _)
 
 variable (V : Type u₁) [Quiver.{v₁} V]
 
 namespace Paths
 
 instance categoryPaths : Category.{max u₁ v₁} (Paths V) where
-  Hom := fun X Y : V => Quiver.Path X Y
+  Hom := fun X Y : Paths V => Quiver.Path X.as Y.as
   id _ := Quiver.Path.nil
   comp f g := Quiver.Path.comp f g
 
 /-- The inclusion of a quiver `V` into its path category, as a prefunctor.
 -/
-@[simps, implicit_reducible]
+@[simps obj map, implicit_reducible]
 def of : V ⥤q Paths V where
-  obj X := X
+  obj X := ⟨X⟩
   map f := f.toPath
 
 variable {V}
@@ -112,10 +113,10 @@ attribute [local ext (iff := false)] Functor.ext
 
 /-- Any prefunctor from `V` lifts to a functor from `paths V` -/
 def lift {C} [Category* C] (φ : V ⥤q C) : Paths V ⥤ C where
-  obj := φ.obj
+  obj X := φ.obj X.as
   map {X} {Y} f :=
-    @Quiver.Path.rec V _ X (fun Y _ => φ.obj X ⟶ φ.obj Y) (𝟙 <| φ.obj X)
-      (fun _ f ihp => ihp ≫ φ.map f) Y f
+    @Quiver.Path.rec V _ X.as (fun Y _ => φ.obj X.as ⟶ φ.obj Y) (𝟙 <| φ.obj X.as)
+      (fun _ f ihp => ihp ≫ φ.map f) Y.as f
   map_id _ := rfl
   map_comp f g := by
     induction g with
@@ -178,7 +179,7 @@ theorem lift_unique {C} [Category* C] (φ : V ⥤q C) (Φ : Paths V ⥤ C)
 @[ext (iff := false)]
 theorem ext_functor {C} [Category* C] {F G : Paths V ⥤ C} (h_obj : F.obj = G.obj)
     (h : ∀ (a b : V) (e : a ⟶ b), F.map e.toPath =
-        eqToHom congr($h_obj a) ≫ G.map e.toPath ≫ eqToHom congr($h_obj.symm b)) :
+        eqToHom congr($h_obj ⟨a⟩) ≫ G.map e.toPath ≫ eqToHom congr($h_obj.symm ⟨b⟩)) :
     F = G := by
   fapply Functor.ext
   · intro X
@@ -234,7 +235,7 @@ theorem composePath_comp {X Y Z : C} (f : Path X Y) (g : Path Y Z) :
 
 @[simp]
 -- TODO get rid of `(id X : C)` somehow?
-theorem composePath_id {X : Paths C} : composePath (𝟙 X) = 𝟙 (show C from X) := rfl
+theorem composePath_id {X : Paths C} : composePath (𝟙 X) = 𝟙 X.as := rfl
 
 @[simp]
 theorem composePath_comp' {X Y Z : Paths C} (f : X ⟶ Y) (g : Y ⟶ Z) :
@@ -246,7 +247,7 @@ variable (C)
 /-- Composition of paths as functor from the path category of a category to the category. -/
 @[simps]
 def pathComposition : Paths C ⥤ C where
-  obj X := X
+  obj X := X.as
   map f := composePath f
 
 -- TODO: This, and what follows, should be generalized to
@@ -267,7 +268,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- The functor from a category to the canonical quotient of its path category. -/
 @[simps]
 def toQuotientPaths : C ⥤ Quotient (pathsHomRel C) where
-  obj X := Quotient.mk X
+  obj X := Quotient.mk ⟨X⟩
   map f := Quot.mk _ f.toPath
   map_id X := Quot.sound (HomRel.CompClosure.of (by simp))
   map_comp f g := Quot.sound (HomRel.CompClosure.of (by simp))
@@ -287,15 +288,15 @@ def quotientPathsEquiv : Quotient (pathsHomRel C) ≌ C where
   inverse := toQuotientPaths C
   unitIso :=
     NatIso.ofComponents
-      (fun X => by cases X; rfl)
-      (Quot.ind fun f => by exact Quot.sound (HomRel.CompClosure.of (by simp)))
+      (fun X => by rcases X with ⟨⟨X⟩⟩; rfl)
+      (by
+        rintro ⟨⟨X⟩⟩ ⟨⟨Y⟩⟩ f
+        induction f using Quot.ind
+        exact Quot.sound (HomRel.CompClosure.of (Category.id_comp _).symm))
   counitIso := NatIso.ofComponents (fun _ => Iso.refl _) (fun f => by simp)
   functor_unitIso_comp X := by
-    cases X
-    simp only [Functor.id_obj,
-               quotientPathsTo_obj, Functor.comp_obj, toQuotientPaths_obj_as,
-               NatIso.ofComponents_hom_app, Iso.refl_hom, quotientPathsTo_map, Category.comp_id]
-    rfl
+    rcases X with ⟨⟨X⟩⟩
+    exact Category.comp_id _
 
 end
 

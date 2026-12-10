@@ -63,7 +63,7 @@ instance : Quiver (LocQuiver W) where Hom A B := (A.obj ⟶ B.obj) ⊕ { f : B.o
 the category `C` -/
 @[implicit_reducible]
 def ιPaths (X : C) : Paths (LocQuiver W) :=
-  ⟨X⟩
+  ⟨⟨X⟩⟩
 
 /-- The morphism in the path category associated to a morphism in the original category. -/
 @[simp]
@@ -164,13 +164,13 @@ theorem fac : W.Q ⋙ lift G hG = G :=
 theorem uniq (G₁ G₂ : W.Localization ⥤ D) (h : W.Q ⋙ G₁ = W.Q ⋙ G₂) : G₁ = G₂ := by
   suffices h' : Quotient.functor _ ⋙ G₁ = Quotient.functor _ ⋙ G₂ by
     refine Functor.ext ?_ ?_
-    · rintro ⟨⟨X⟩⟩
+    · rintro ⟨⟨⟨X⟩⟩⟩
       apply Functor.congr_obj h
-    · rintro ⟨⟨X⟩⟩ ⟨⟨Y⟩⟩ ⟨f⟩
+    · rintro ⟨⟨⟨X⟩⟩⟩ ⟨⟨⟨Y⟩⟩⟩ ⟨f⟩
       apply Functor.congr_hom h'
   refine Paths.ext_functor ?_ ?_
   · ext X
-    cases X
+    rcases X with ⟨⟨X⟩⟩
     apply Functor.congr_obj h
   · rintro ⟨X⟩ ⟨Y⟩ (f | ⟨w, hw⟩)
     · simpa only using! Functor.congr_hom h f
@@ -186,9 +186,9 @@ localization with respect to a `MorphismProperty` `W` -/
 @[local implicit_reducible]
 def objEquiv : C ≃ W.Localization where
   toFun := W.Q.obj
-  invFun X := X.as.obj
+  invFun X := X.as.as.obj
   right_inv := by
-    rintro ⟨⟨X⟩⟩
+    rintro ⟨⟨⟨X⟩⟩⟩
     rfl
 
 variable (W) in
@@ -213,7 +213,7 @@ lemma hom_induction_fixed_source
     P f := by
   let G : _ ⥤ W.Localization := Quotient.functor _
   have : G.Full := Quotient.full_functor _
-  suffices ∀ {Y : Paths (LocQuiver W)} (f : ⟨X⟩ ⟶ Y), P (G.map f) by
+  suffices ∀ {Y : Paths (LocQuiver W)} (f : ⟨⟨X⟩⟩ ⟶ Y), P (G.map f) by
     obtain ⟨f, rfl⟩ := G.map_surjective f
     exact this f
   rintro Y p

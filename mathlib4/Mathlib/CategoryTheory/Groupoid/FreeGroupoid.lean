@@ -44,12 +44,12 @@ variable {V : Type u} [Quiver.{v} V]
 
 /-- Shorthand for the "forward" arrow corresponding to `f` in `paths <| symmetrify V` -/
 abbrev Hom.toPosPath {X Y : V} (f : X ⟶ Y) :
-    (CategoryTheory.Paths.categoryPaths <| Quiver.Symmetrify V).Hom X Y :=
+    (CategoryTheory.Paths.categoryPaths <| Quiver.Symmetrify V).Hom ⟨X⟩ ⟨Y⟩ :=
   f.toPos.toPath
 
 /-- Shorthand for the "forward" arrow corresponding to `f` in `paths <| symmetrify V` -/
 abbrev Hom.toNegPath {X Y : V} (f : X ⟶ Y) :
-    (CategoryTheory.Paths.categoryPaths <| Quiver.Symmetrify V).Hom Y X :=
+    (CategoryTheory.Paths.categoryPaths <| Quiver.Symmetrify V).Hom ⟨Y⟩ ⟨X⟩ :=
   f.toNeg.toPath
 
 /-- The "reduction" relation -/
@@ -66,7 +66,7 @@ namespace FreeGroupoid
 open Quiver
 
 instance {V} [Quiver V] [Nonempty V] : Nonempty (Quiver.FreeGroupoid V) := by
-  inhabit V; exact ⟨⟨@default V _⟩⟩
+  inhabit V; exact ⟨⟨⟨@default V _⟩⟩⟩
 
 theorem congr_reverse {X Y : Paths <| Quiver.Symmetrify V} (p q : X ⟶ Y) :
     HomRel.CompClosure redStep p q → HomRel.CompClosure redStep p.reverse q.reverse := by
@@ -128,7 +128,7 @@ instance instGroupoid : Groupoid (Quiver.FreeGroupoid V) where
 
 /-- The inclusion of the quiver on `V` to the underlying quiver on `FreeGroupoid V` -/
 def of (V) [Quiver V] : V ⥤q Quiver.FreeGroupoid V where
-  obj X := ⟨X⟩
+  obj X := ⟨⟨X⟩⟩
   map f := Quot.mk _ f.toPosPath
 
 theorem of_eq :

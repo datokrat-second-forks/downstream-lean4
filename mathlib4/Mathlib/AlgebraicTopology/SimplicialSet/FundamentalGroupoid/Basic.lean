@@ -59,7 +59,7 @@ used to define the category structure on `FundamentalGroupoid X`
 when `X` is a `2`-truncated simplicial set. -/
 def equivFreeGroupoid : FundamentalGroupoid X ≃ FreeGroupoid X.HomotopyCategory where
   toFun x := FreeGroupoid.mk (HomotopyCategory.mk x.pt)
-  invFun x := mk x.as.as.as.as
+  invFun x := mk x.as.as.as.as.as.as
 
 instance : Category (FundamentalGroupoid X) :=
   inferInstanceAs (Category (InducedCategory _ equivFreeGroupoid))

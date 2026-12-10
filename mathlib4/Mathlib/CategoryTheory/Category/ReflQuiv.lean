@@ -146,7 +146,7 @@ variable (V : Type*) [ReflQuiver V]
 
 /-- The hom relation that identifies the specified reflexivity arrows with the nil paths -/
 inductive FreeReflRel : (X Y : Paths V) → (f g : X ⟶ Y) → Prop
-  | mk {X : V} : FreeReflRel X X (Quiver.Hom.toPath (𝟙rq X)) .nil
+  | mk {X : V} : FreeReflRel ⟨X⟩ ⟨X⟩ (Quiver.Hom.toPath (𝟙rq X)) .nil
 
 /-- A reflexive quiver generates a free category, defined as a quotient of the free category
 on its underlying quiver (called the "path category") by the hom relation that uses the specified
@@ -162,7 +162,7 @@ instance : Category (FreeRefl V) :=
   inferInstanceAs (Category (Quotient _))
 
 /-- Constructor for objects in the free category on a reflexive quiver. -/
-def mk (v : V) : FreeRefl V := (Quotient.functor _).obj v
+def mk (v : V) : FreeRefl V := (Quotient.functor _).obj ⟨v⟩
 
 /-- Induction principle for the objects of the free category on a reflexive quiver. -/
 @[elab_as_elim, cases_eliminator, induction_eliminator]
@@ -193,7 +193,7 @@ lemma quotientFunctor_map_nil (x : Paths V) :
 
 @[simp]
 lemma quotientFunctor_map_cons {x y z : Paths V}
-    (p : x ⟶ y) (q : Quiver.Hom (V := V) y z) :
+    (p : x ⟶ y) (q : Quiver.Hom (V := V) y.as z.as) :
     (quotientFunctor V).map (p.cons q : x ⟶ z) =
       (quotientFunctor V).map p ≫ homMk q :=
   rfl

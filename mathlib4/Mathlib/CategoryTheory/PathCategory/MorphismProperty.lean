@@ -61,8 +61,8 @@ variable {C : Type*} [Category* C] {V : Type u₁} [Quiver.{v₁} V]
 /-- A natural transformation between `F G : Paths V ⥤ C` is defined by its components and
 its unary naturality squares. -/
 @[simps]
-def liftNatTrans {F G : Paths V ⥤ C} (α_app : (v : V) → (F.obj v ⟶ G.obj v))
-    (α_nat : {X Y : V} → (f : X ⟶ Y) →
+def liftNatTrans {F G : Paths V ⥤ C} (α_app : (v : Paths V) → (F.obj v ⟶ G.obj v))
+    (α_nat : {X Y : Paths V} → (f : X.as ⟶ Y.as) →
       F.map (Quiver.Hom.toPath f) ≫ α_app Y = α_app X ≫ G.map (Quiver.Hom.toPath f)) : F ⟶ G where
   app := α_app
   naturality := by
@@ -73,8 +73,8 @@ def liftNatTrans {F G : Paths V ⥤ C} (α_app : (v : V) → (F.obj v ⟶ G.obj 
 /-- A natural isomorphism between `F G : Paths V ⥤ C` is defined by its components and
 its unary naturality squares. -/
 @[simps!]
-def liftNatIso {C} [Category* C] {F G : Paths V ⥤ C} (α_app : (v : V) → (F.obj v ≅ G.obj v))
-    (α_nat : {X Y : V} → (f : X ⟶ Y) →
+def liftNatIso {C} [Category* C] {F G : Paths V ⥤ C} (α_app : (v : Paths V) → (F.obj v ≅ G.obj v))
+    (α_nat : {X Y : Paths V} → (f : X.as ⟶ Y.as) →
       F.map (Quiver.Hom.toPath f) ≫ (α_app Y).hom = (α_app X).hom ≫ G.map (Quiver.Hom.toPath f)) :
     F ≅ G :=
   NatIso.ofComponents α_app (fun f ↦ (liftNatTrans (fun v ↦ (α_app v).hom) α_nat).naturality f)
@@ -92,31 +92,31 @@ open Quiver
 /-- For any morphism property `W` on `C`, `W.paths` is the morphism property on `Paths C`
 containing all paths of morphisms in `W`. -/
 def paths (W : MorphismProperty C) : MorphismProperty (Paths C) :=
-  fun _ _ p ↦ p.rec True fun _ f P ↦ P ∧ W f
+  fun _ _ p ↦ p.rec (motive := fun _ _ ↦ Prop) True fun _ f P ↦ P ∧ W f
 
 @[simp]
-lemma nil_mem_paths {W : MorphismProperty C} {X : C} : W.paths (.nil (a := X)) := trivial
+lemma nil_mem_paths {W : MorphismProperty C} {X : Paths C} : W.paths (.nil (a := X.as)) := trivial
 
-lemma cons_mem_paths {W : MorphismProperty C} {X Y Z : C} {p : Path X Y} {f : Y ⟶ Z}
+lemma cons_mem_paths {W : MorphismProperty C} {X Y Z : Paths C} {p : Path X.as Y.as} {f : Y.as ⟶ Z.as}
     (hp : W.paths p) (hf : W f) : W.paths (p.cons f) :=
   ⟨hp, hf⟩
 
 @[simp]
-lemma cons_mem_paths_iff {W : MorphismProperty C} {X Y Z : C} {p : Path X Y} {f : Y ⟶ Z} :
+lemma cons_mem_paths_iff {W : MorphismProperty C} {X Y Z : Paths C} {p : Path X.as Y.as} {f : Y.as ⟶ Z.as} :
     W.paths (p.cons f) ↔ W.paths p ∧ W f :=
   Iff.rfl
 
-lemma toPath_mem_paths {W : MorphismProperty C} {X Y : C} {f : X ⟶ Y} (hf : W f) :
+lemma toPath_mem_paths {W : MorphismProperty C} {X Y : Paths C} {f : X.as ⟶ Y.as} (hf : W f) :
     W.paths f.toPath :=
   ⟨trivial, hf⟩
 
 @[simp]
-lemma toPath_mem_paths_iff {W : MorphismProperty C} {X Y : C} {f : X ⟶ Y} :
+lemma toPath_mem_paths_iff {W : MorphismProperty C} {X Y : Paths C} {f : X.as ⟶ Y.as} :
     W.paths f.toPath ↔ W f :=
   ⟨fun h ↦ h.2, toPath_mem_paths⟩
 
 @[simp]
-lemma comp_mem_paths_iff {W : MorphismProperty C} {X Y Z : C} {p : Path X Y} {q : Path Y Z} :
+lemma comp_mem_paths_iff {W : MorphismProperty C} {X Y Z : Paths C} {p : Path X.as Y.as} {q : Path Y.as Z.as} :
     W.paths (p.comp q) ↔ W.paths p ∧ W.paths q := by
   refine ⟨fun h ↦ ⟨?_, ?_⟩, fun ⟨hp, hq⟩ ↦ ?_⟩
   · induction q with
@@ -145,31 +145,36 @@ instance (W : MorphismProperty C) : W.paths.IsMultiplicative where
 /-- If `W` and `W'` are morphism properties on `C` such that `W ≤ W'`, then `W.paths ≤ W'.paths`. -/
 @[gcongr]
 lemma monotone_paths : Monotone (paths (C := C)) :=
-  fun _ _ h _ _ p ↦ p.rec (fun _ ↦ trivial) (fun _ _ hp' hp ↦ ⟨hp' hp.1, h _ hp.2⟩)
+  fun _ _ h _ _ p hp ↦ by
+    induction p with
+    | nil => trivial
+    | cons p f ih => exact ⟨ih hp.1, h _ hp.2⟩
 
-lemma composePath_mem_of_id_mem (W : MorphismProperty C) [W.IsStableUnderComposition] {X Y : C}
-    {p : Path X Y} (hp : W.paths p) (h : W (𝟙 X)) : W (composePath p) := by
-  revert hp
-  exact p.rec (by simpa) fun p f hp hp' ↦ W.comp_mem _ _ (hp hp'.1) hp'.2
+lemma composePath_mem_of_id_mem (W : MorphismProperty C) [W.IsStableUnderComposition] {X Y : Paths C}
+    {p : Path X.as Y.as} (hp : W.paths p) (h : W (𝟙 X.as)) : W (composePath p) := by
+  induction p with
+  | nil => simpa
+  | cons p f ih => exact W.comp_mem _ _ (ih hp.1) hp.2
 
-lemma composePath_mem_of_length_pos (W : MorphismProperty C) [W.IsStableUnderComposition] {X Y : C}
-    {p : Path X Y} (hp : W.paths p) (h : 0 < p.length) : W (composePath p) := by
-  revert hp h
-  refine p.rec (by simp) fun p f hp hp' hp'' ↦ ?_
-  cases p
-  · simpa [paths] using hp'
-  · refine W.comp_mem _ _ (hp hp'.1 (by simp)) hp'.2
+lemma composePath_mem_of_length_pos (W : MorphismProperty C) [W.IsStableUnderComposition] {X Y : Paths C}
+    {p : Path X.as Y.as} (hp : W.paths p) (h : 0 < p.length) : W (composePath p) := by
+  induction p with
+  | nil => simp at h
+  | cons p f ih =>
+    cases p
+    · simpa [paths] using hp
+    · exact W.comp_mem _ _ (ih hp.1 (by simp)) hp.2
 
-lemma composePath_mem (W : MorphismProperty C) [W.IsMultiplicative] {X Y : C}
-    {p : Path X Y} (hp : W.paths p) : W (composePath p) :=
-  W.composePath_mem_of_id_mem hp <| W.id_mem X
+lemma composePath_mem (W : MorphismProperty C) [W.IsMultiplicative] {X Y : Paths C}
+    {p : Path X.as Y.as} (hp : W.paths p) : W (composePath p) :=
+  W.composePath_mem_of_id_mem hp <| W.id_mem X.as
 
 lemma paths_le_inverseImage (W : MorphismProperty C) [W.IsMultiplicative] :
     W.paths ≤ W.inverseImage (pathComposition C) :=
   fun _ _ _ ↦ W.composePath_mem
 
 instance (W : MorphismProperty C) : IsMultiplicative (W.paths.strictMap (pathComposition C)) where
-  id_mem X := W.paths.map_mem_strictMap (pathComposition C) _ (W.paths.id_mem X)
+  id_mem X := W.paths.map_mem_strictMap (pathComposition C) _ (W.paths.id_mem ⟨X⟩)
   comp_mem := fun _ _ ⟨hp⟩ ⟨hq⟩ ↦ by
     simpa using! W.paths.map_mem_strictMap (pathComposition C) _ <| W.paths.comp_mem _ _ hp hq
 
