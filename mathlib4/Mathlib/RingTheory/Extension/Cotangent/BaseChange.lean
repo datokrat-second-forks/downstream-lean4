@@ -43,7 +43,7 @@ namespace Extension
 variable {R S} (P : Extension.{u} R S)
 variable (T : Type*) [CommRing T] [Algebra R T]
 
-set_option backward.isDefEq.respectTransparency.instances.allMVars false in
+set_option backward.isDefEq.respectTransparency.instances false in
 /-- The cotangent space of an extension commutes with base change. -/
 noncomputable
 def tensorCotangentSpace (P : Extension.{u} R S) (T : Type*) [CommRing T] [Algebra R T] :
