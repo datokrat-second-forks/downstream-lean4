@@ -429,10 +429,12 @@ protected def rec {β : WithScott X → Sort _}
     (h : ∀ a, β (toScott a)) : ∀ a, β a := fun a ↦ h (ofScott a)
 
 instance [Nonempty X] : Nonempty (WithScott X) := ‹Nonempty X›
+set_option linter.checkRespectTransparency.instances false in
 instance [Inhabited X] : Inhabited (WithScott X) := ‹Inhabited X›
 
 variable [Preorder X]
 
+set_option linter.checkRespectTransparency.instances false in
 instance : Preorder (WithScott X) := ‹Preorder X›
 
 instance : TopologicalSpace (WithScott X) :=

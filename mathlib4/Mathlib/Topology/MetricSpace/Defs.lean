@@ -231,7 +231,9 @@ section
 
 variable [Dist Z]
 
+set_option linter.checkRespectTransparency.instances false in
 instance : Dist (Additive Z) := ‹Dist Z›
+set_option linter.checkRespectTransparency.instances false in
 instance : Dist (Multiplicative Z) := ‹Dist Z›
 
 @[simp] theorem dist_ofMul (a b : Z) : dist (ofMul a) (ofMul b) = dist a b := rfl
@@ -244,7 +246,9 @@ instance : Dist (Multiplicative Z) := ‹Dist Z›
 
 end
 
+set_option linter.checkRespectTransparency.instances false in
 instance [MetricSpace Z] : MetricSpace (Additive Z) := ‹MetricSpace Z›
+set_option linter.checkRespectTransparency.instances false in
 instance [MetricSpace Z] : MetricSpace (Multiplicative Z) := ‹MetricSpace Z›
 
 /-!
@@ -259,6 +263,7 @@ section
 
 variable [Dist Z]
 
+set_option linter.checkRespectTransparency.instances false in
 instance : Dist Zᵒᵈ := ‹Dist Z›
 
 @[simp] theorem dist_toDual (a b : Z) : dist (toDual a) (toDual b) = dist a b := rfl
@@ -267,4 +272,5 @@ instance : Dist Zᵒᵈ := ‹Dist Z›
 
 end
 
+set_option linter.checkRespectTransparency.instances false in
 instance [MetricSpace Z] : MetricSpace Zᵒᵈ := ‹MetricSpace Z›

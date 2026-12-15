@@ -136,10 +136,12 @@ protected def rec {β : WithLawson X → Sort*}
     (h : ∀ a, β (toLawson a)) : ∀ a, β a := fun a => h (ofLawson a)
 
 instance [Nonempty X] : Nonempty (WithLawson X) := ‹Nonempty X›
+set_option linter.checkRespectTransparency.instances false in
 instance [Inhabited X] : Inhabited (WithLawson X) := ‹Inhabited X›
 
 variable [Preorder X]
 
+set_option linter.checkRespectTransparency.instances false in
 instance instPreorder : Preorder (WithLawson X) := ‹Preorder X›
 
 instance instTopologicalSpace : TopologicalSpace (WithLawson X) :=
