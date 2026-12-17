@@ -196,7 +196,6 @@ instance [EDist X] : EDist (WithTop X) where
   | (x : X), ⊤ => ∞
   | (x : X), (y : X) => edist x y
 
-set_option linter.checkRespectTransparency.instances false in
 /-- If `X` has a topology induced by a linear order and is a weak pseudo extended metric space,
 so is `WithTop X` -/
 @[to_dual]
@@ -208,7 +207,6 @@ instance instWeakPseudoEMetricSpaceWithTop [m : WeakPseudoEMetricSpace X] :
     WithTop.isOpenEmbedding_some
   inferInstanceAs <| WeakPseudoEMetricSpace (Option X)
 
-set_option linter.checkRespectTransparency.instances false in
 /-- If `X` has a topology induced by a linear order and is a weak extended metric space,
 so is `WithTop X` -/
 @[to_dual]
@@ -226,7 +224,6 @@ instance [EDist X] : EDist (OnePoint X) where
   | (x : X), ∞ => none
   | (x : X), (y : X) => edist x y
 
-set_option linter.checkRespectTransparency.instances false in
 /-- The one point compactification of a weak pseudo extended metric space is again a weak pseudo
 extended metric space. -/
 instance instWeakPseudoEMetricSpaceOnePoint [m : WeakPseudoEMetricSpace X] :
@@ -236,7 +233,6 @@ instance instWeakPseudoEMetricSpaceOnePoint [m : WeakPseudoEMetricSpace X] :
     (inst := instEDistOnePoint) rfl OnePoint.isOpenEmbedding_coe
   inferInstanceAs <| WeakPseudoEMetricSpace (Option X)
 
-set_option linter.checkRespectTransparency.instances false in
 /-- The one point compactification of a weak extended metric space is again a weak extended metric
 space. -/
 instance instWeakEMetricSpaceOnePoint [m : WeakEMetricSpace X] :

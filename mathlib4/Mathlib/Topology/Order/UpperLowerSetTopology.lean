@@ -107,12 +107,10 @@ protected def rec {motive : WithUpperSet X → Sort*} (toUpperSet : ∀ a, motiv
   fun a => toUpperSet (ofUpperSet a)
 
 instance [Nonempty X] : Nonempty (WithUpperSet X) := ‹Nonempty X›
-set_option linter.checkRespectTransparency.instances false in
 instance [Inhabited X] : Inhabited (WithUpperSet X) := ‹Inhabited X›
 
 variable [Preorder X] [Preorder Y]
 
-set_option linter.checkRespectTransparency.instances false in
 instance : Preorder (WithUpperSet X) := ‹Preorder X›
 
 instance : TopologicalSpace (WithUpperSet X) :=
@@ -158,12 +156,10 @@ protected def rec {motive : WithLowerSet X → Sort*} (toLowerSet : ∀ a, motiv
   fun a => toLowerSet (ofLowerSet a)
 
 instance [Nonempty X] : Nonempty (WithLowerSet X) := ‹Nonempty X›
-set_option linter.checkRespectTransparency.instances false in
 instance [Inhabited X] : Inhabited (WithLowerSet X) := ‹Inhabited X›
 
 variable [Preorder X]
 
-set_option linter.checkRespectTransparency.instances false in
 instance : Preorder (WithLowerSet X) := ‹Preorder X›
 
 instance : TopologicalSpace (WithLowerSet X) :=

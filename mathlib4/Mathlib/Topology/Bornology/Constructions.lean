@@ -168,11 +168,9 @@ instance [BoundedSpace α] {p : α → Prop} : BoundedSpace (Subtype p) :=
 The bornology on those type synonyms is inherited without change.
 -/
 
-set_option linter.checkRespectTransparency.instances false in
 instance : Bornology (Additive α) :=
   ‹Bornology α›
 
-set_option linter.checkRespectTransparency.instances false in
 instance : Bornology (Multiplicative α) :=
   ‹Bornology α›
 
@@ -188,7 +186,6 @@ instance [BoundedSpace α] : BoundedSpace (Multiplicative α) :=
 The bornology on this type synonym is inherited without change.
 -/
 
-set_option linter.checkRespectTransparency.instances false in
 instance : Bornology αᵒᵈ :=
   ‹Bornology α›
 

@@ -928,9 +928,7 @@ section
 
 variable [EDist W]
 
-set_option linter.checkRespectTransparency.instances false in
 instance : EDist (Additive W) := ‹EDist W›
-set_option linter.checkRespectTransparency.instances false in
 instance : EDist (Multiplicative W) := ‹EDist W›
 
 @[simp]
@@ -951,13 +949,9 @@ theorem edist_toAdd (a b : Multiplicative W) : edist a.toAdd b.toAdd = edist a b
 
 end
 
-set_option linter.checkRespectTransparency.instances false in
 instance [PseudoEMetricSpace W] : PseudoEMetricSpace (Additive W) := ‹PseudoEMetricSpace W›
-set_option linter.checkRespectTransparency.instances false in
 instance [PseudoEMetricSpace W] : PseudoEMetricSpace (Multiplicative W) := ‹PseudoEMetricSpace W›
-set_option linter.checkRespectTransparency.instances false in
 instance [EMetricSpace W] : EMetricSpace (Additive W) := ‹EMetricSpace W›
-set_option linter.checkRespectTransparency.instances false in
 instance [EMetricSpace W] : EMetricSpace (Multiplicative W) := ‹EMetricSpace W›
 
 /-!
@@ -972,7 +966,6 @@ section
 
 variable [EDist W]
 
-set_option linter.checkRespectTransparency.instances false in
 instance : EDist Wᵒᵈ := ‹EDist W›
 
 @[simp]
@@ -1003,15 +996,11 @@ instance {X : Type*} {p : X → Prop} [TopologicalSpace X] [WeakEMetricSpace X] 
 
 end
 
-set_option linter.checkRespectTransparency.instances false in
 instance [TopologicalSpace W] [WeakPseudoEMetricSpace W] : WeakPseudoEMetricSpace Wᵒᵈ :=
   ‹WeakPseudoEMetricSpace W›
-set_option linter.checkRespectTransparency.instances false in
 instance [TopologicalSpace W] [WeakEMetricSpace W] : WeakEMetricSpace Wᵒᵈ :=
   ‹WeakEMetricSpace W›
-set_option linter.checkRespectTransparency.instances false in
 instance [PseudoEMetricSpace W] : PseudoEMetricSpace Wᵒᵈ :=
   ‹PseudoEMetricSpace W›
-set_option linter.checkRespectTransparency.instances false in
 instance [EMetricSpace W] : EMetricSpace Wᵒᵈ :=
   ‹EMetricSpace W›
