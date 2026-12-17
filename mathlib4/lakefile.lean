@@ -48,7 +48,7 @@ abbrev mathlibLeanOptions := #[
     ⟨`maxSynthPendingDepth, .ofNat 3⟩,
     ⟨`linter.checkRespectTransparency.instances, true⟩,
     -- `simp` and `dsimp` still refuse rewrites that leave an instance mistyped; only their warning is off
-    ⟨`dsimp.resynthInstances.warning, false⟩,
+    ⟨`warning.simp.mistypedInstance, false⟩,
     ⟨`weak.linter.unreachableTactic, false⟩, -- superseded by the unused tactic linter
     ⟨`weak.linter.unnecessarySeqFocus, false⟩, -- superseded by the unused tactic linter
     ⟨`doc.verso, true⟩, -- docs are written in Verso by default

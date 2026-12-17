@@ -74,7 +74,7 @@ open scoped UniformConvergence
 variable {ι X Y : Type*} [TopologicalSpace X] [UniformSpace Y] {F : ι → X → Y}
 
 set_option linter.checkRespectTransparency.instances false in
-set_option backward.isDefEq.respectTransparency.instances false in
+set_option backward.isDefEq.preventMistypedInstances false in
 /--
 Let `X` be a compact topological space, `Y` a uniform space, and `F : ι → (X → Y)` an
 equicontinuous family. Then, the uniform structures of uniform convergence and pointwise
@@ -208,8 +208,8 @@ theorem Equicontinuous.tendsto_uniformFun_iff_pi [CompactSpace X]
     rwa [ind.tendsto_nhds_iff, comp_id, ← tendsto_map'_iff, h𝒢ℱ] at H'
 
 set_option linter.checkRespectTransparency.instances false in
-set_option dsimp.resynthInstances false in
-set_option backward.isDefEq.respectTransparency.instances false in
+set_option backward.dsimp.preventMistypedInstances false in
+set_option backward.isDefEq.preventMistypedInstances false in
 set_option backward.isDefEq.respectTransparency false in
 /--
 Let `X` be a topological space, `𝔖` a family of compact subsets of `X`, `Y` a uniform space,
