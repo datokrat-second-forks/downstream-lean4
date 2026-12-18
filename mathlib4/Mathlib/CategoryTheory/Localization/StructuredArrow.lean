@@ -60,7 +60,6 @@ section
 variable (W : MorphismProperty C) {X : C}
   (P : StructuredArrow (W.Q.obj X) W.Q → Prop)
 
-set_option backward.isDefEq.preventMistypedInstances false in
 open Construction in
 private lemma induction_structuredArrow'
     (hP₀ : P (StructuredArrow.mk (𝟙 (W.Q.obj X))))
